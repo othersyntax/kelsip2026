@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkered &amp; Classy - Skrin</title>
+<link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/screen.css">
+</head><body>
+<div id="stage">
+  <canvas id="bg" width="960" height="540"></canvas>
+
+  <!-- 1. BACKDROP -->
+  <section class="scene" id="s-backdrop">
+    <img class="logo" src="/media/logo.jpg" alt="">
+    <div class="pill" style="position:absolute;left:50%;top:190px;transform:translateX(-50%);font-size:50px;white-space:nowrap">Pembangunan x KELSIP</div>
+    <div class="poster-txt y float" style="position:absolute;left:0;right:0;top:270px;text-align:center;font-size:240px">Checkered</div>
+    <div class="poster-txt p float2" style="position:absolute;left:0;right:0;top:500px;text-align:center;font-size:240px"><span class="w" style="font-size:150px;vertical-align:20px">&amp;</span> Classy</div>
+    <div class="script" style="position:absolute;left:0;right:0;top:770px;text-align:center;font-size:62px">Where Elegance Meets Celebration</div>
+    <div class="info-row">
+      <div class="glass"><div class="label">Tarikh</div><div class="num">07 DIS 2026</div></div>
+      <div class="glass yl"><div class="label" style="color:var(--blue)">Masa</div><div class="num">7:30 PM</div></div>
+      <div class="glass"><div class="label">Lokasi</div><div class="num" style="font-size:40px">GLASSHOUSE ROUND TABLE</div></div>
+    </div>
+    <div id="ticker"></div>
+  </section>
+
+  <!-- 2. KEHADIRAN -->
+  <section class="scene" id="s-hadir">
+    <div class="sc-title"><span class="y">Kehadiran</span> <span class="p">Langsung</span></div>
+    <div class="glass pk qrbox" style="left:90px;top:210px;width:560px;height:740px">
+      <div class="label" style="text-align:center">Imbas untuk daftar</div>
+      <img id="qrHadir" class="qr" alt="">
+      <div class="qrurl" id="urlHadir"></div>
+    </div>
+    <div class="glass" style="left:700px;top:210px;width:540px;height:360px;padding:34px;text-align:center">
+      <div class="label">Telah hadir</div>
+      <div class="num y" id="hCount" style="font-size:190px;margin-top:6px;text-shadow:6px 7px 0 var(--ink)">0</div>
+      <div style="font-size:30px;font-weight:600" id="hOf">daripada 0 tetamu</div>
+      <div class="bar"><i id="hBar"></i></div>
+    </div>
+    <div class="glass" style="left:700px;top:600px;width:540px;height:350px;padding:26px 30px">
+      <div class="label" style="margin-bottom:6px">Kadar kehadiran</div>
+      <svg id="hChart" viewBox="0 0 480 250" style="width:100%;height:270px"></svg>
+    </div>
+    <div class="glass" style="left:1290px;top:210px;width:540px;height:740px;padding:30px;overflow:hidden">
+      <div class="label" style="margin-bottom:14px">Baru tiba</div>
+      <div id="hList"></div>
+    </div>
+  </section>
+
+  <!-- 3. UNDIAN -->
+  <section class="scene" id="s-undi">
+    <div class="sc-title"><span class="y">Undian</span> <span class="p">Anugerah</span></div>
+    <div class="glass pk qrbox" style="left:90px;top:210px;width:480px;height:740px">
+      <div class="label" style="text-align:center">Imbas untuk undi</div>
+      <img id="qrUndi" class="qr" alt="">
+      <div class="qrurl" id="urlUndi"></div>
+      <div style="text-align:center;font-size:20px;opacity:.85;margin-top:8px">Daftar kehadiran dahulu.<br>Satu undi bagi setiap kategori.</div>
+    </div>
+    <div id="cats" style="position:absolute;left:610px;top:210px;width:1220px;height:740px"></div>
+  </section>
+
+  <!-- 4. CABUTAN BERTUAH -->
+  <section class="scene" id="s-cabutan">
+    <div class="sc-title" style="top:26px"><span class="y">Cabutan</span> <span class="p">Bertuah</span></div>
+    <div id="drawHead">
+      <div class="pill" id="dPrizeNo">HADIAH</div>
+      <div class="poster-txt y" id="dPrize" style="font-size:78px;margin-top:6px"></div>
+    </div>
+    <div id="wall"></div>
+    <div id="scan"></div>
+    <div id="dInfo" class="label"></div>
+    <div id="winner">
+      <div class="label" style="font-size:34px;color:var(--yellow)">Tahniah!</div>
+      <div class="poster-txt p" id="wName"></div>
+      <div class="pill" id="wPrize"></div>
+    </div>
+    <canvas id="confetti" width="1920" height="1080"></canvas>
+    <div id="winList" class="glass"></div>
+  </section>
+
+  <!-- 5. MONTAJ -->
+  <section class="scene" id="s-montaj">
+    <div id="mFrame">
+      <div class="slide" id="sl0"></div><div class="slide" id="sl1"></div>
+      <div id="mShade"></div>
+      <div id="mCard"></div>
+      <div id="mLower"><div class="mnum" id="mNum"></div><div><div class="mt" id="mTitle"></div><div class="ms" id="mSub"></div></div></div>
+      <div id="mBar"><i id="mProg"></i></div>
+      <div id="mIdle"><img src="/media/logo.jpg" style="width:150px;border-radius:50%;border:5px solid #fff"><div class="poster-txt y" style="font-size:100px;margin-top:20px">Montaj</div><div class="label">Menunggu arahan dimainkan</div></div>
+    </div>
+  </section>
+
+  <div id="gate">
+    <img src="/media/logo.jpg" style="width:130px;border-radius:50%;border:4px solid #fff">
+    <div class="poster-txt y" style="font-size:110px">Checkered</div>
+    <div class="poster-txt p" style="font-size:110px;margin-top:-20px">&amp; Classy</div>
+    <div class="pill" style="margin-top:20px;font-size:34px">Klik di mana-mana untuk mula (skrin penuh + bunyi)</div>
+  </div>
+  <audio id="aud" preload="auto"></audio>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/bg.js"></script>
+<script src="/js/screen.js"></script>
+<script src="/js/draw.js"></script>
+<script src="/js/montaj.js"></script>
+</body></html>

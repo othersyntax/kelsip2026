@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - Checkered & Classy</title>
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+body { overflow: auto; background: #0a1440; padding: 18px; }
+.wrap { max-width: 1200px; margin: 0 auto; }
+h1 { font-family: 'Lilita'; font-weight: 400; font-size: 34px; color: var(--yellow); }
+h2 { font-family: 'Lilita'; font-weight: 400; font-size: 22px; color: var(--cyan); margin-bottom: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }
+.card { background: #101c5a; border: 2px solid #2a3a8c; border-radius: 16px; padding: 16px; }
+button { font: 700 14px 'Poppins'; padding: 9px 14px; border-radius: 10px; border: 0; cursor: pointer; background: var(--yellow); color: var(--ink); margin: 3px 3px 3px 0; }
+button.pk { background: var(--pink); color: #fff; } button.cy { background: var(--cyan); } button.gr { background: #444c80; color: #fff; }
+button.on { outline: 3px solid #fff; }
+textarea, input, select { width: 100%; font: 500 14px 'Poppins'; padding: 9px; border-radius: 8px; border: 2px solid #2a3a8c; background: #060d33; color: #fff; }
+textarea { min-height: 120px; }
+.small { font-size: 12px; opacity: .75; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding: 4px 6px; border-bottom: 1px solid #25327a; }
+.scroll { max-height: 320px; overflow: auto; }
+#login { max-width: 360px; margin: 18vh auto; text-align: center; }
+.stat { font-family: 'Lilita'; font-size: 44px; color: var(--yellow); }
+.msg { margin-top: 6px; font-weight: 600; font-size: 13px; color: #8dffb4; }
+</style></head><body>
+<div id="login" class="card"><h1>Panel Admin</h1><p class="small" style="margin:8px 0">Masukkan PIN</p><input id="pin" type="password" placeholder="PIN" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="pk" id="go" style="width:100%;margin-top:10px">Masuk</button><div class="msg" id="lm" style="color:#ff9ab8"></div></div>
+
+<div class="wrap" id="app" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <h1>Checkered &amp; Classy : Kawalan</h1>
+    <div><a href="/screen" target="_blank"><button class="cy">Buka Skrin Projektor ↗</button></a></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h2>1. Laman di Skrin</h2>
+      <div id="scenes"></div><div class="small">Skrin projektor (/screen) bertukar serta-merta.</div>
+      <h2 style="margin-top:14px">Alamat QR</h2>
+      <input id="base" placeholder="http://192.168.x.x:3000"><button class="gr" id="setBase">Tukar alamat</button>
+      <div class="small">Semua peranti mesti dapat capai alamat ini (Wi-Fi sama). Jika guna tunnel (ngrok dan sebagainya), tampal alamat https di sini.</div>
+    </div>
+
+    <div class="card"><h2>2. Kehadiran</h2>
+      <div><span class="stat" id="stH">0</span> / <span id="stJ">0</span> hadir</div>
+      <textarea id="gtext" placeholder="Tampal senarai tetamu, satu baris satu nama.&#10;Pilihan jantina: NAMA, L   atau   NAMA, P"></textarea>
+      <button class="pk" id="gimp">Import senarai</button><button class="gr" id="demo">Data demo (latihan)</button>
+      <div class="msg" id="gm"></div>
+      <input id="gq" placeholder="Cari nama untuk tanda hadir manual" style="margin-top:8px">
+      <div class="scroll"><table id="gt"></table></div>
+    </div>
+
+    <div class="card"><h2>3. Undian</h2><div id="kats"></div></div>
+
+    <div class="card"><h2>4. Cabutan Bertuah</h2>
+      <div><span class="stat" id="stW">0</span> / <span id="stP">0</span> dicabut</div>
+      <button class="pk" id="drawNext" style="font-size:18px;padding:14px 22px">🎲 Cabut Hadiah Seterusnya</button>
+      <div class="msg" id="dm"></div>
+      <div class="scroll" style="margin-top:8px"><table id="pt"></table></div>
+      <h2 style="margin-top:12px">Senarai hadiah (satu baris satu hadiah)</h2>
+      <textarea id="ptext"></textarea><button class="gr" id="psave">Simpan senarai hadiah</button>
+      <div class="small">Di skrin: klik atau tekan Esc untuk tutup paparan pemenang.</div>
+    </div>
+
+    <div class="card"><h2>5. Montaj</h2>
+      <select id="aud"></select><div class="small">Letak fail lagu (mp3/m4a) dalam <code>public/media/audio/</code>. Masa montaj disesuaikan dengan panjang lagu.</div>
+      <div style="margin-top:8px"><button class="pk" data-m="play">▶ Main dari awal</button><button data-m="pause">⏸ Jeda</button><button data-m="resume">⏯ Sambung</button><button class="gr" data-m="stop">⏹ Henti</button></div>
+    </div>
+
+    <div class="card"><h2>Reset</h2>
+      <button class="gr" data-r="undi">Kosongkan undi</button><button class="gr" data-r="cabutan">Kosongkan cabutan</button><button class="pk" data-r="semua">Reset SEMUA</button>
+      <div class="small">Jalankan sebelum majlis bermula selepas latihan.</div>
+    </div>
+  </div>
+</div>
+<script src="/js/common.js"></script>
+<script>
+let pin = sessionStorage.pin || '', S = null, D = null;
+const A = (p, b) => api('/api/admin' + p, b || {}, pin);
+async function login() {
+  const r = await api('/api/admin/ping', null, pin);
+  if (r.ok) { sessionStorage.pin = pin; $('#login').style.display = 'none'; $('#app').style.display = 'block'; boot(); } else if (pin) $('#lm').textContent = 'PIN salah';
+}
+$('#go').onclick = () => { pin = $('#pin').value.trim(); login(); }; $('#pin').onkeydown = (e) => e.key === 'Enter' && $('#go').click();
+if (pin) login();
+
+const SC = [['backdrop', '1 Backdrop'], ['hadir', '2 Kehadiran'], ['undi', '3 Undian'], ['cabutan', '4 Cabutan'], ['montaj', '5 Montaj']];
+async function refresh() { D = await api('/api/admin/data', null, pin); renderD(); }
+function boot() {
+  $('#scenes').innerHTML = SC.map(([k, n]) => `<button class="cy" data-s="${k}">${n}</button>`).join('');
+  subscribe((s) => { S = s; $('#scenes').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === s.scene)); refresh(); });
+  fetch('/api/audio').then((r) => r.json()).then((l) => { $('#aud').innerHTML = '<option value="">(Tiada lagu / senyap)</option>' + l.map((x) => `<option value="${x}">${decodeURIComponent(x.split('/').pop())}</option>`).join(''); if (l[0]) $('#aud').value = l[0]; });
+}
+function renderD() {
+  if (document.activeElement !== $('#base')) $('#base').value = D.baseUrl;
+  const h = D.guests.filter((g) => g.hadir).length;
+  $('#stH').textContent = h; $('#stJ').textContent = D.guests.length;
+  const q = $('#gq').value.toLowerCase();
+  $('#gt').innerHTML = D.guests.filter((g) => !q || g.nama.toLowerCase().includes(q)).slice(0, 80).map((g) => `<tr><td>${esc(g.nama)} <span class="small">${g.jantina}</span></td><td style="text-align:right"><button class="${g.hadir ? 'cy' : 'gr'}" data-h="${g.id}" data-v="${!g.hadir}">${g.hadir ? 'Hadir ✓' : 'Tanda hadir'}</button></td></tr>`).join('');
+  $('#kats').innerHTML = D.kategori.map((k) => `<div style="margin-bottom:12px"><b>${esc(k.nama)}</b> <span class="small">(${k.hasil.reduce((a, b) => a + b.n, 0)} undi)</span><br>
+    <button class="${k.open ? 'pk' : 'cy'}" data-u="${k.id}" data-o="${!k.open}">${k.open ? '⏹ Tutup undian' : '▶ Buka undian'}</button>
+    <button class="${k.show ? 'pk' : 'cy'}" data-u="${k.id}" data-sh="${!k.show}">${k.show ? 'Sorok keputusan' : '🏆 Tunjuk keputusan'}</button>
+    <div class="small">${k.hasil.slice(0, 5).map((r) => esc(r.nama) + ' (' + r.n + ')').join(' &bull; ') || 'Belum ada undi'}</div></div>`).join('');
+  const done = D.prizes.filter((p) => p.pemenang).length;
+  $('#stW').textContent = done; $('#stP').textContent = D.prizes.length;
+  const gn = (id) => D.guests.find((g) => g.id === id)?.nama || '';
+  $('#pt').innerHTML = D.prizes.map((p) => `<tr><td>#${p.no}</td><td>${esc(p.nama)}</td><td>${p.pemenang ? '<b style="color:var(--yellow)">' + esc(gn(p.pemenang)) + '</b> <button class="gr" data-redo="' + p.no + '">Tiada di tempat</button>' : `<button class="cy" data-draw="${p.no}">Cabut</button>`}</td></tr>`).join('');
+  if (document.activeElement !== $('#ptext')) $('#ptext').value = D.prizes.map((p) => p.nama).join('\n');
+}
+$('#gq').oninput = () => D && renderD();
+const say = (el, t) => { $(el).textContent = t; setTimeout(() => ($(el).textContent = ''), 4000); };
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.s) await A('/scene', { scene: b.dataset.s });
+  else if (b.dataset.h) await A('/hadir', { id: b.dataset.h, hadir: b.dataset.v === 'true' });
+  else if (b.dataset.u) await A('/undi', { kat: b.dataset.u, ...(b.dataset.o !== undefined ? { open: b.dataset.o === 'true' } : { show: b.dataset.sh === 'true' }) });
+  else if (b.dataset.m) await A('/montaj', { cmd: b.dataset.m, audio: $('#aud').value });
+  else if (b.dataset.r) { if (confirm('Pasti reset ' + b.dataset.r + '?')) await A('/reset', { what: b.dataset.r }); }
+  else if (b.dataset.draw) { const r = await A('/draw', { no: b.dataset.draw }); if (!r.ok) say('#dm', r.msg); }
+  else if (b.dataset.redo) { if (confirm('Pemenang tiada di tempat? Cabut semula hadiah ini.')) await A('/draw/redo', { no: b.dataset.redo }); }
+  else if (b.id === 'drawNext') { const r = await A('/draw'); say('#dm', r.ok ? 'Dicabut: ' + r.draw.pemenang : r.msg); }
+  else if (b.id === 'gimp') { const r = await A('/guests', { text: $('#gtext').value }); say('#gm', r.ok ? `Ditambah ${r.ditambah}, jumlah ${r.jumlah}` : r.msg); if (r.ok) $('#gtext').value = ''; }
+  else if (b.id === 'demo') { if (confirm('Ganti semua data tetamu dengan 80 nama demo?')) await A('/demo', {}); }
+  else if (b.id === 'psave') { const r = await A('/prizes', { text: $('#ptext').value }); say('#dm', r.ok ? 'Disimpan: ' + r.jumlah + ' hadiah' : r.msg); }
+  else if (b.id === 'setBase') await A('/baseurl', { url: $('#base').value });
+});
+</script></body></html>

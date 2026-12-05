@@ -1,0 +1,67 @@
+@font-face { font-family: 'Lilita'; src: url('/fonts/lilita.ttf'); font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url('/fonts/poppins.ttf'); font-weight: 400 800; font-display: swap; }
+
+:root {
+  --blue: #0b4aa8;
+  --navy: #06113a;
+  --navy2: #0a1c5c;
+  --yellow: #ffc21a;
+  --pink: #ff2e93;
+  --cyan: #19c6f0;
+  --cream: #fff3d6;
+  --ink: #0a0a1f;
+  --glass: rgba(6, 17, 58, 0.62);
+  --glass-b: rgba(255, 255, 255, 0.22);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; font-family: 'Poppins', system-ui, sans-serif; color: #fff; }
+
+/* ---------- Pentas 16:9 (1920x1080) diskalakan ---------- */
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: var(--navy); }
+#bg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+.scene.on { opacity: 1; pointer-events: auto; }
+
+/* ---------- Teks gaya poster ---------- */
+.poster-txt { font-family: 'Lilita', 'Impact', sans-serif; text-transform: uppercase; line-height: .92; letter-spacing: 2px; -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; text-shadow: 8px 10px 0 var(--ink); transform: skewX(-6deg) rotate(-2deg); }
+.y { color: var(--yellow); } .p { color: var(--pink); } .c { color: var(--cyan); } .w { color: #fff; }
+.pill { display: inline-block; font-family: 'Lilita'; text-transform: uppercase; letter-spacing: 2px; padding: 8px 34px; border-radius: 18px; background: var(--navy); color: #fff; border: 4px solid var(--pink); box-shadow: 0 0 0 4px var(--cyan), 0 0 40px rgba(255,46,147,.55); }
+.script { font-family: 'Lilita'; font-style: italic; color: var(--yellow); text-shadow: 0 0 22px rgba(255,194,26,.7), 3px 4px 0 var(--ink); letter-spacing: 1px; }
+
+/* ---------- Panel kaca ---------- */
+.glass { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 3px solid var(--glass-b); border-radius: 34px; box-shadow: 0 0 0 3px rgba(25,198,240,.35), 0 20px 60px rgba(0,0,0,.45), inset 0 0 40px rgba(255,255,255,.05); }
+.glass.pk { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,194,26,.9), 0 0 60px rgba(255,46,147,.45), 0 20px 60px rgba(0,0,0,.45); }
+.glass.yl { background: rgba(255,194,26,.94); color: var(--navy); border-color: var(--pink); }
+.label { font-weight: 800; letter-spacing: 6px; text-transform: uppercase; font-size: 24px; color: var(--cyan); }
+.num { font-family: 'Lilita'; line-height: 1; }
+
+/* ---------- Skrin mula ---------- */
+#gate { position: absolute; inset: 0; z-index: 99; background: rgba(2,6,25,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; cursor: pointer; text-align: center; }
+#gate.hide { display: none; }
+#hud { position: absolute; right: 22px; bottom: 16px; z-index: 50; font-size: 15px; opacity: .55; }
+
+/* ---------- Mudah alih ---------- */
+body.m { overflow: auto; background: var(--navy); min-height: 100%; }
+body.m::before { content: ''; position: fixed; inset: 0; z-index: -1; background:
+  conic-gradient(var(--blue) 25%, var(--yellow) 0 50%, var(--blue) 0 75%, var(--yellow) 0) 0 0 / 90px 90px; opacity: .9; }
+body.m::after { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 30%, rgba(255,46,147,.35), transparent 60%), linear-gradient(180deg, rgba(6,17,58,.7), rgba(6,17,58,.92)); }
+.mwrap { max-width: 480px; margin: 0 auto; padding: 22px 18px 60px; }
+.mlogo { display: block; width: 76px; height: 76px; border-radius: 50%; margin: 6px auto 8px; border: 3px solid #fff; box-shadow: 0 0 24px rgba(255,46,147,.7); }
+.mtitle { text-align: center; font-family: 'Lilita'; font-size: clamp(28px, 9vw, 44px); line-height: .95; text-transform: uppercase; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-shadow: 4px 5px 0 var(--ink); }
+.mcard { background: var(--glass); border: 2px solid var(--glass-b); border-radius: 22px; padding: 18px; margin-top: 16px; backdrop-filter: blur(10px); }
+.mcard h2 { font-family: 'Lilita'; font-weight: 400; font-size: 24px; margin-bottom: 10px; color: var(--yellow); letter-spacing: 1px; }
+.mi { width: 100%; padding: 15px 16px; font: 600 17px 'Poppins'; border-radius: 14px; border: 3px solid var(--cyan); background: #fff; color: var(--navy); outline: none; }
+.mb { width: 100%; padding: 15px; margin-top: 12px; font: 400 22px 'Lilita'; letter-spacing: 1px; text-transform: uppercase; border: 0; border-radius: 16px; color: var(--ink); background: var(--yellow); box-shadow: 0 6px 0 #b8860b; cursor: pointer; }
+.mb:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8860b; }
+.mb.pink { background: var(--pink); color: #fff; box-shadow: 0 6px 0 #a3125e; }
+.mb:disabled { opacity: .45; }
+.opt { display: block; width: 100%; text-align: left; padding: 14px 16px; margin-top: 8px; font: 600 16px 'Poppins'; border-radius: 14px; border: 3px solid transparent; background: rgba(255,255,255,.92); color: var(--navy); cursor: pointer; }
+.opt.sel { border-color: var(--pink); background: #fff3fa; box-shadow: 0 0 0 3px var(--yellow); }
+.msg { margin-top: 10px; font-weight: 600; text-align: center; }
+.msg.err { color: #ff9ab8; } .msg.ok { color: #8dffb4; }
+.badge { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: var(--cyan); color: var(--navy); letter-spacing: 1px; }
+.badge.off { background: #667; color: #ddd; }
+.badge.done { background: #5fe08a; }
+
+/* Logo dipotong daripada poster: papar bahagian bulatan sahaja */
+img[src$="logo.jpg"] { object-view-box: inset(2px 366px 1140px 402px); object-fit: cover; background: #fff; }

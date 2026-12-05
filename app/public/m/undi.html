@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undian - Checkered & Classy</title>
+<link rel="stylesheet" href="/css/theme.css">
+</head><body class="m">
+<div class="mwrap">
+  <img class="mlogo" src="/media/logo.jpg" alt="KELSIP">
+  <div class="mtitle"><span style="color:var(--yellow)">Undian</span> <span style="color:var(--pink)">Anugerah</span></div>
+  <p id="sapa" style="text-align:center;margin-top:8px;font-weight:600"></p>
+  <div id="needReg" class="mcard" style="display:none;text-align:center">
+    <p>Anda perlu daftar kehadiran dahulu.</p>
+    <a href="/hadir"><button class="mb">Daftar Kehadiran</button></a>
+  </div>
+  <div id="cats"></div>
+</div>
+<script src="/js/common.js"></script>
+<script>
+let me = null, state = null, voted = [], sel = {}, openCat = null, calon = {};
+async function init() {
+  const r = await api('/api/me?device=' + device);
+  if (!r.ok) { $('#needReg').style.display = 'block'; return; }
+  me = r.guest; voted = r.voted; $('#sapa').textContent = 'Hai, ' + me.nama;
+  subscribe((s) => { state = s; render(); });
+}
+async function loadCalon(id) { calon[id] = await api('/api/calon/' + id); render(); }
+function render() {
+  if (!state) return;
+  $('#cats').innerHTML = state.undi.map((k) => {
+    const done = voted.includes(k.id);
+    const st = done ? '<span class="badge done">SUDAH MENGUNDI</span>' : k.open ? '<span class="badge">DIBUKA</span>' : '<span class="badge off">BELUM DIBUKA / DITUTUP</span>';
+    let body = '';
+    if (openCat === k.id && k.open && !done) {
+      const l = calon[k.id];
+      body = !l ? '<p class="msg">Memuatkan...</p>' :
+        `<input class="mi" id="f_${k.id}" placeholder="Cari nama..." style="margin-top:10px" value="${esc(sel['q' + k.id] || '')}">` +
+        l.filter((c) => c.id !== me.id && c.nama.toLowerCase().includes((sel['q' + k.id] || '').toLowerCase())).map((c) => `<button class="opt ${sel[k.id] === c.id ? 'sel' : ''}" data-k="${k.id}" data-c="${c.id}">${esc(c.nama)}</button>`).join('') +
+        `<button class="mb pink" data-send="${k.id}" ${sel[k.id] ? '' : 'disabled'}>Hantar Undi</button><div class="msg" id="m_${k.id}"></div>`;
+    }
+    return `<div class="mcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${esc(k.nama)}</h2>${st}</div>
+      ${k.open && !done && openCat !== k.id ? `<button class="mb" data-open="${k.id}">Pilih Calon</button>` : ''}${body}</div>`;
+  }).join('');
+  state.undi.forEach((k) => { const f = $('#f_' + k.id); if (f) { f.oninput = () => { sel['q' + k.id] = f.value; const p = f.selectionStart; render(); const g = $('#f_' + k.id); g.focus(); g.setSelectionRange(p, p); }; } });
+}
+document.addEventListener('click', async (e) => {
+  const o = e.target.closest('[data-open]'); if (o) { openCat = o.dataset.open; loadCalon(openCat); render(); return; }
+  const c = e.target.closest('.opt[data-k]'); if (c) { sel[c.dataset.k] = c.dataset.c; render(); return; }
+  const s = e.target.closest('[data-send]');
+  if (s) {
+    const k = s.dataset.send; s.disabled = true;
+    const r = await api('/api/undi', { device, kat: k, calon: sel[k] });
+    if (r.ok) { voted.push(k); openCat = null; render(); } else { const m = $('#m_' + k); m.className = 'msg err'; m.textContent = r.msg; s.disabled = false; }
+  }
+});
+init();
+</script></body></html>
