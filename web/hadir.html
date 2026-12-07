@@ -13,7 +13,7 @@
     <h2>Daftar Kehadiran</h2>
     <input class="mi" id="q" placeholder="Taip nama anda..." autocomplete="off">
     <div id="list"></div>
-    <button class="mb" id="btnManual" style="display:none">Nama saya tiada, daftar baru</button>
+    <button class="mb" id="btnManual">Daftar</button>
     <div class="msg" id="msg"></div>
   </div>
 
@@ -37,8 +37,7 @@ async function cari() {
   ada = r.senaraiAda;
   const q = $('#q').value.trim();
   $('#list').innerHTML = r.list.map((g) => `<button class="opt" data-id="${g.id}">${esc(g.nama)}${g.hadir ? ' <span class="badge done">SUDAH DAFTAR</span>' : ''}</button>`).join('');
-  $('#btnManual').style.display = q.length >= 3 ? 'block' : 'none';
-  if (!ada) $('#btnManual').textContent = 'Daftar sebagai "' + q + '"';
+  $('#btnManual').textContent = q ? (ada ? 'Nama saya tiada, daftar sebagai "' + q + '"' : 'Daftar sebagai "' + q + '"') : 'Daftar';
 }
 async function daftar(body) {
   msg.className = 'msg'; msg.textContent = 'Menghantar...';
@@ -47,6 +46,9 @@ async function daftar(body) {
 }
 $('#q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(cari, 200); });
 $('#list').addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b) daftar({ guestId: b.dataset.id }); });
-$('#btnManual').addEventListener('click', () => daftar({ nama: $('#q').value }));
+$('#btnManual').addEventListener('click', () => {
+  if ($('#q').value.trim().length < 3) { msg.className = 'msg err'; msg.textContent = 'Sila taip nama anda (sekurang-kurangnya 3 huruf)'; $('#q').focus(); return; }
+  daftar({ nama: $('#q').value });
+});
 (async () => { const me = await api('/api/me?device=' + device); if (me.ok) selesai(me.guest); else cari(); })();
 </script></body></html>
