@@ -28,6 +28,7 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding:
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
     <h1>Checkered &amp; Classy : Kawalan</h1>
     <div><a href="screen.html" target="_blank"><button class="cy">Buka Skrin Projektor ↗</button></a></div>
+    <div><a href="lobi.html" target="_blank"><button class="cy">Buka Lobi Kehadiran ↗</button></a></div>
   </div>
 
   <div class="grid">
@@ -79,7 +80,7 @@ let pin = sessionStorage.pin || '', S = null, D = null;
 const A = (p, b) => api('/api/admin' + p, b || {}, pin);
 async function login() {
   const r = await api('/api/admin/ping', null, pin);
-  if (r.ok) { sessionStorage.pin = pin; $('#login').style.display = 'none'; $('#app').style.display = 'block'; boot(); } else if (pin) $('#lm').textContent = 'PIN salah';
+  if (r.ok) { sessionStorage.pin = pin; $('#login').style.display = 'none'; $('#app').style.display = 'block'; boot(); } else { delete sessionStorage.pin; $('#lm').textContent = pin ? (r.msg || 'PIN salah') : 'Sila masukkan PIN'; }
 }
 $('#go').onclick = () => { pin = $('#pin').value.trim(); login(); }; $('#pin').onkeydown = (e) => e.key === 'Enter' && $('#go').click();
 if (pin) login();
