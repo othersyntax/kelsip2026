@@ -17,6 +17,7 @@
   // ---------- Cermin data ----------
   let db = { guests: [], votes: [], prizes: [], state: { scene: 'backdrop', open: {}, show: {}, draw: null, montaj: { cmd: 'stop', ts: 0 } }, rawPrizes: false };
   let ready = false; const waiters = []; const subs = new Set();
+  const whenReady = () => (ready ? Promise.resolve() : new Promise((res) => waiters.push(res)));
   const pk = (no) => 'p' + String(no).padStart(3, '0');
   function ingest(raw, now) {
     if (now) offset = now - Date.now();
@@ -49,7 +50,7 @@
     if (j.ok && g === gen) ingest(j.tree, j.now); // abaikan jika ada penulisan semasa permintaan
   }
   // Skrin dan admin: kerap. Telefon tetamu: perlahan (kuota Apps Script).
-  const POLL = /(screen|admin)\.html$|\/(screen|admin)\/?$/.test(location.pathname) ? 2500 : 10000;
+  const POLL = /(screen|admin|lobi)\.html$|\/(screen|admin|lobi)\/?$/.test(location.pathname) ? 2500 : 10000;
   if (configured) {
     const loop = async () => {
       if (!document.hidden) { try { await pull(); } catch (e) { console.warn('poll', e); } }
@@ -85,7 +86,7 @@
     const lay = eligible();
     return {
       scene: db.state.scene, baseUrl: baseUrl(), tarikhAcara: CFG.tarikhAcara,
-      hadir: { jumlah: db.guests.length, hadir: hadir.length, terkini: hadir.slice(-12).reverse().map((g) => ({ nama: g.nama, masa: g.masa })), siri: hadir.map((g, i) => ({ t: g.masa, n: i + 1 })) },
+      hadir: { jumlah: db.guests.length, hadir: hadir.length, semua: hadir.map((g) => ({ nama: g.nama, masa: g.masa })), terkini: hadir.slice(-12).reverse().map((g) => ({ nama: g.nama, masa: g.masa })), siri: hadir.map((g, i) => ({ t: g.masa, n: i + 1 })) },
       undi: KAT.map((k) => {
         const o = { id: k.id, nama: k.nama, open: !!db.state.open[k.id], total: db.votes.filter((v) => v.kat === k.id).length, show: !!db.state.show[k.id] };
         if (o.show) o.hasil = tally(k.id);
