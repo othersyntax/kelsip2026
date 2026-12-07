@@ -66,6 +66,8 @@
 .uc-ph small { font: 600 22px 'Poppins'; opacity: .7; margin-top: 8px; }
 .uc-txt { position: absolute; left: 900px; right: 80px; top: 230px; }
 .uc-name { margin-top: 38px; padding: 26px 34px; border-radius: 28px; background: rgba(6,17,58,.75); border: 4px solid var(--cyan); font-size: 60px; font-weight: 800; line-height: 1.15; }
+.uc-back { position: absolute; right: 60px; top: 50px; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 14px 28px; border-radius: 99px; background: rgba(6,17,58,.6); border: 2px solid rgba(255,255,255,.35); color: #fff; font: 700 26px 'Poppins'; text-decoration: none; opacity: .6; }
+.uc-back:hover { opacity: 1; border-color: var(--yellow); }
 /* ikon pintasan di skrin */
 .sc-ico { position: absolute; bottom: 20px; z-index: 60; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(6,17,58,.6); border: 2px solid rgba(255,255,255,.35); opacity: .45; text-decoration: none; }
 .sc-ico:hover, .sc-ico.act { opacity: 1; }

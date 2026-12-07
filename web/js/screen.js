@@ -32,6 +32,11 @@ document.querySelectorAll('.sc-ico').forEach((a) => a.addEventListener('click', 
   localScene = localScene === a.dataset.sc ? null : a.dataset.sc;
   showScene(localScene || (S && S.scene) || 'backdrop'); syncIcons();
 }));
+document.querySelectorAll('.uc-back').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault(); e.stopPropagation();
+  localScene = null;
+  showScene((S && S.scene && S.scene !== 'tydp' && S.scene !== 'penaung' && S.scene) || 'backdrop'); syncIcons();
+}));
 subscribe((s) => {
   if (s.scene === 'montaj') s = { ...s, scene: 'backdrop' }; // montaj dimatikan
   const first = !S; S = s;

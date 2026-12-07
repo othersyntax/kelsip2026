@@ -6,6 +6,14 @@ window.SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzdtTiOeADLeHCz1wzb
 window.EVENT_CFG = {
   tarikhAcara: '2026-12-07T19:30:00+08:00',
   bilanganHadiah: 30,
+  // Anugerah Terpaling: id mesti sama dengan TERPALING dalam apps-script/Code.gs
+  terpaling: [
+    { id: 'tegas', nama: 'Terpaling Tegas' },
+    { id: 'sporting', nama: 'Terpaling Sporting' },
+    { id: 'happy', nama: 'Terpaling Happy-Go-Lucky' },
+    { id: 'multitasking', nama: 'Terpaling Multitasking' },
+    { id: 'mendonia', nama: 'Terpaling Mendonia' },
+  ],
   kategori: [
     { id: 'menyerlah', nama: 'Anugerah Checkers Paling Menyerlah', jantina: '' },
     { id: 'king', nama: 'Best Dress - King', jantina: 'L' },

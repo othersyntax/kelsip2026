@@ -51,7 +51,7 @@
   }
   // Skrin dan admin: kerap. Telefon tetamu: perlahan (kuota Apps Script).
   const LOBI = /lobi\.html$|\/lobi\/?$/.test(location.pathname);
-  const POLL = LOBI ? 1200 : /(^|\/)(screen|admin|voice)(\.html)?\/?$/.test(location.pathname) ? 2500 : 10000;
+  const POLL = LOBI ? 1200 : /(^|\/)(screen|admin|voice|terpaling)(\.html)?\/?$/.test(location.pathname) ? 2500 : 10000;
   if (configured) {
     const loop = async () => {
       const t0 = Date.now();
@@ -102,6 +102,7 @@
         if (o.show) o.hasil = tally(k.id);
         return o;
       }),
+      terpaling: (CFG.terpaling || []).map((k) => ({ id: k.id, nama: k.nama, open: !!db.state.open[k.id] })),
       voice: (() => {
         const vs = db.votes.filter((v) => v.kat === 'voice'), rv = db.state.voice.reveal;
         // Nama sebenar hanya dimasukkan dalam data skrin selepas admin tekan butang dedah
@@ -134,6 +135,10 @@
     return db.guests.filter((g) => g.hadir && (!k.jantina || !g.jantina || g.jantina === k.jantina)).map((g) => ({ id: g.id, nama: g.nama })).sort((a, b) => a.nama.localeCompare(b.nama));
   };
   H.voicePeserta = () => vList().map((p) => ({ id: p.id, nama: p.nama })).sort((a, b) => a.nama.localeCompare(b.nama));
+  const TP = () => (CFG.terpaling || []).map((k) => k.id);
+  H.terpalingCalon = () => db.guests.map((g) => ({ id: g.id, nama: g.nama })).sort((a, b) => a.nama.localeCompare(b.nama));
+  H.terpalingStatus = (device) => ({ voted: db.votes.filter((v) => TP().includes(v.kat) && v.voter === device).map((v) => v.kat) });
+  H.terpalingUndi = async ({ device, kat, calon }) => post({ action: 'vote', device, kat, calon });
   H.voiceStatus = (device) => ({ voted: db.votes.some((v) => v.kat === 'voice' && v.voter === device) });
   H.voiceUndi = async ({ device, calons }) => post({ action: 'vote', device, kat: 'voice', calons });
   H.undi = async ({ device, kat, calon }) => post({ action: 'vote', device, kat, calon });
@@ -147,6 +152,7 @@
     guests: db.guests.map(({ id, nama, jantina, hadir }) => ({ id, nama, jantina, hadir })),
     kategori: KAT.map((k) => ({ ...k, hasil: tally(k.id), open: !!db.state.open[k.id], show: !!db.state.show[k.id] })),
     prizes: db.prizes, baseUrl: baseUrl(),
+    terpaling: { open: (CFG.terpaling || []).length > 0 && CFG.terpaling.every((k) => db.state.open[k.id]), jumlah: db.votes.filter((v) => (CFG.terpaling || []).some((k) => k.id === v.kat)).length },
     voice: { open: !!db.state.open.voice, reveal: db.state.voice.reveal, peserta: vList().map((p) => p.nama), pengundi: new Set(db.votes.filter((v) => v.kat === 'voice').map((v) => v.voter)).size, ranking: voiceRank().map((r) => ({ nama: r.nama, n: r.n })) },
   });
   A.scene = async (b) => { await adm({ 'state/scene': String(b.scene) }); return { ok: true }; };
@@ -185,6 +191,7 @@
     await adm({ 'state/voice/peserta': Object.fromEntries(names.map((n, i) => ['v' + (i + 1), n])) });
     return { ok: true, jumlah: names.length };
   };
+  A['terpaling/open'] = async (b) => { await adm(Object.fromEntries((CFG.terpaling || []).map((k) => [`state/open/${k.id}`, !!b.open]))); return { ok: true }; };
   A['voice/open'] = async (b) => { await adm({ 'state/open/voice': !!b.open }); return { ok: true }; };
   A['voice/reveal'] = async (b) => { await adm({ 'state/voice/reveal': !!b.reveal }); return { ok: true }; };
   A.prizes = async (b) => {
@@ -256,6 +263,9 @@
       if (p === '/api/hadir') return await H.hadir(body || {});
       if (p === '/api/me') return H.me(q.get('device'));
       if (p.startsWith('/api/calon/')) return H.calon(p.slice(11));
+      if (p === '/api/terpaling/calon') return H.terpalingCalon();
+      if (p === '/api/terpaling/status') return H.terpalingStatus(q.get('device'));
+      if (p === '/api/terpaling/undi') return await H.terpalingUndi(body || {});
       if (p === '/api/voice/peserta') return H.voicePeserta();
       if (p === '/api/voice/status') return H.voiceStatus(q.get('device'));
       if (p === '/api/voice/undi') return await H.voiceUndi(body || {});

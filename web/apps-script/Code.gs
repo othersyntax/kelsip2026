@@ -4,11 +4,12 @@
 
 const SCHEMA = {
   guests: ['id', 'nama', 'jantina', 'hadir', 'masa', 'device'],
-  votes: ['key', 'kat', 'voter', 'calon', 'masa'],
+  votes: ['key', 'kat', 'voter', 'calon', 'masa', 'calonNama'],
   prizes: ['key', 'no', 'nama', 'pemenang', 'skip'],
   state: ['key', 'json'],
 };
-const TEXT_COLS = { guests: [1, 2, 3, 6], votes: [1, 2, 3, 4], prizes: [1, 3, 4, 5], state: [1, 2] };
+const TEXT_COLS = { guests: [1, 2, 3, 6], votes: [1, 2, 3, 4, 6], prizes: [1, 3, 4, 5], state: [1, 2] };
+const TERPALING = ['tegas', 'sporting', 'happy', 'multitasking', 'mendonia']; // Anugerah Terpaling (undian tanpa daftar)
 const CACHE_KEY = 'tree', CACHE_TTL = 15;
 
 function doGet(e) {
@@ -71,6 +72,7 @@ function checkin_(t, b) {
 function vote_(t, b) {
   const device = norm_(b.device), kat = norm_(b.kat);
   if (kat === 'voice') return voteVoice_(t, b, device); // tidak perlu daftar kehadiran
+  if (TERPALING.indexOf(kat) >= 0) return voteTerpaling_(t, b, device, kat);
   let meId = null;
   for (const id in t.guests) if (t.guests[id].device === device && t.guests[id].hadir) meId = id;
   if (!meId) return { ok: false, msg: 'Sila daftar kehadiran dahulu' };
@@ -84,6 +86,16 @@ function vote_(t, b) {
   return { ok: true };
 }
 
+// Anugerah Terpaling: tanpa pendaftaran. Satu undi bagi setiap kategori bagi setiap peranti; calon dipilih daripada senarai tetamu.
+function voteTerpaling_(t, b, device, kat) {
+  if (!/^[\w-]{8,80}$/.test(device)) return { ok: false, msg: 'Peranti tidak sah' };
+  if (!(t.state.open && t.state.open[kat] === true)) return { ok: false, msg: 'Undian belum dibuka atau sudah ditutup' };
+  if (!t.guests[b.calon]) return { ok: false, msg: 'Nama tidak sah' };
+  const key = kat + '_' + device;
+  if (t.votes[key]) return { ok: false, msg: 'Anda sudah mengundi kategori ini' };
+  t.votes[key] = { kat, voter: device, calon: String(b.calon), masa: Date.now() };
+  return { ok: true };
+}
 // Checkered Voice: tanpa pendaftaran. Pengundi dikenali melalui ID peranti; 1-2 peserta berbeza, sekali hantar sahaja.
 function voteVoice_(t, b, meId) {
   if (!/^[\w-]{8,80}$/.test(meId)) return { ok: false, msg: 'Peranti tidak sah' };
@@ -167,16 +179,22 @@ function readSheets_() {
 function toRows_(t) {
   return {
     guests: Object.keys(t.guests).map((id) => { const g = t.guests[id]; return [id, g.nama, g.jantina || '', !!g.hadir, g.masa || 0, g.device || '']; }),
-    votes: Object.keys(t.votes).map((k) => { const v = t.votes[k]; return [k, v.kat, v.voter, v.calon, v.masa || 0]; }),
+    votes: Object.keys(t.votes).map((k) => { const v = t.votes[k]; return [k, v.kat, v.voter, v.calon, v.masa || 0, calonNama_(t, v)]; }),
     prizes: Object.keys(t.prizes).map((k) => { const p = t.prizes[k]; return [k, p.no, p.nama, p.pemenang || '', Object.keys(p.skip || {}).join(',')]; }),
     state: Object.keys(t.state).map((k) => [k, JSON.stringify(t.state[k])]),
   };
+}
+// Nama calon dalam helaian votes supaya undi mudah dikira secara manual
+function calonNama_(t, v) {
+  if (v.kat === 'voice') return (t.state.voice && t.state.voice.peserta && t.state.voice.peserta[v.calon]) || '';
+  return t.guests[v.calon] ? t.guests[v.calon].nama : '';
 }
 function writeSheets_(t, before) {
   const after = toRows_(t);
   Object.keys(SCHEMA).forEach((name) => {
     if (JSON.stringify(after[name]) === JSON.stringify(before[name])) return;
     const sh = sheet_(name), w = SCHEMA[name].length, old = sh.getLastRow();
+    sh.getRange(1, 1, 1, w).setValues([SCHEMA[name]]).setFontWeight('bold');
     if (old > 1) sh.getRange(2, 1, old - 1, w).clearContent();
     const r = after[name];
     if (!r.length) return;
