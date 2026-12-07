@@ -16,9 +16,10 @@ $('#gate').addEventListener('click', () => {
 addEventListener('keydown', (e) => { if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
 
 let S = null, prevScene = null, lastArrival = null, tickTimer = null;
-const SCENES = ['backdrop', 'hadir', 'undi', 'cabutan', 'montaj'];
+const SCENES = ['backdrop', 'hadir', 'undi', 'cabutan'];
 
 subscribe((s) => {
+  if (s.scene === 'montaj') s = { ...s, scene: 'backdrop' }; // montaj dimatikan
   const first = !S; S = s;
   if (s.scene !== prevScene) {
     SCENES.forEach((n) => $('#s-' + n).classList.toggle('on', n === s.scene));
@@ -30,7 +31,6 @@ subscribe((s) => {
   updateTicker();
   renderUndi(s);
   if (window.onDrawState) onDrawState(s, first);
-  if (window.onMontajState) onMontajState(s, first);
 });
 
 // ---------- Backdrop: tetamu terkini ----------
