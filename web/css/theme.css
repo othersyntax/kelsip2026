@@ -65,3 +65,12 @@ body.m::after { content: ''; position: fixed; inset: 0; z-index: -1; background:
 
 /* Logo dipotong daripada poster: papar bahagian bulatan sahaja */
 img[src$="logo.jpg"] { object-view-box: inset(2px 366px 1140px 402px); object-fit: cover; background: #fff; }
+
+/* Banner Checkered Voice (saiz mengikut font-size elemen) */
+.vbanner { display: flex; align-items: center; gap: .5em; padding: .45em .8em .45em .5em; border-radius: .55em; border: .1em solid #ffe600; background: radial-gradient(circle at 25% 20%, #3f8cff, #0a3fb5 65%); box-shadow: 0 0 0 .06em var(--ink), 0 0 .8em rgba(25,198,240,.6), inset 0 0 .6em rgba(255,255,255,.25); }
+.vbanner .vmic { width: 2.6em; flex: none; filter: drop-shadow(0 0 .25em rgba(255,255,255,.7)); }
+.vbanner .vtxt { flex: 1; min-width: 0; text-align: center; }
+.vbanner .v1, .vbanner .v2 { font-family: 'Lilita'; text-transform: uppercase; line-height: .9; -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; text-shadow: .06em .08em 0 var(--ink); transform: skewX(-8deg); letter-spacing: .02em; }
+.vbanner .v1 { font-size: 1.5em; color: #fff200; }
+.vbanner .v2 { font-size: 2.1em; color: #ff2fb3; }
+.vbanner .v3 { margin-top: .3em; font: 800 .52em/1.2 'Poppins'; font-style: italic; color: #fff; -webkit-text-stroke: .22em var(--ink); paint-order: stroke fill; }

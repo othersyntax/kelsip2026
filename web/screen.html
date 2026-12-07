@@ -59,6 +59,24 @@
     <div id="cats" style="position:absolute;left:610px;top:210px;width:1220px;height:740px"></div>
   </section>
 
+  <!-- Checkered Voice -->
+  <section class="scene" id="s-voice">
+    <div class="vbanner-big" style="position:absolute;left:50%;top:22px;transform:translateX(-50%);font-size:38px;width:900px"><div class="vbanner"><svg class="vmic" viewBox="0 0 100 170" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" x2="1"><stop offset="0" stop-color="#8a97a8"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#7d8aa0"/></linearGradient></defs><g transform="rotate(14 50 85)"><path d="M40 108h20l-3 26H43z" fill="url(#mg2)" stroke="#2a3140" stroke-width="3"/><rect x="42" y="132" width="16" height="30" rx="4" fill="url(#mg2)" stroke="#2a3140" stroke-width="3"/><rect x="14" y="6" width="72" height="104" rx="36" fill="url(#mg2)" stroke="#2a3140" stroke-width="4"/><g stroke="#2a3140" stroke-width="5" stroke-linecap="round"><path d="M24 30h52M20 46h60M20 62h60M22 78h56M28 94h44"/></g></g></svg><div class="vtxt"><div class="v1">Checkered</div><div class="v2">Voice</div><div class="v3">Serlahkan keunikan suara<br>dan buktikan bakat anda!</div></div></div></div>
+    <div class="glass pk qrbox" style="left:90px;top:262px;width:480px;height:770px">
+      <div class="label" style="text-align:center">Imbas untuk undi</div>
+      <img id="qrVoice" class="qr" alt="">
+      <div class="qrurl" id="urlVoice" style="font-size:18px"></div>
+      <div style="text-align:center;font-size:20px;opacity:.85;margin-top:8px">Tidak perlu daftar.<br>Pilih sehingga 2 peserta.</div>
+    </div>
+    <div class="glass" style="left:610px;top:262px;width:1220px;height:770px;padding:30px 44px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="label" style="font-size:30px">Top 3 Semasa</div>
+        <span id="vStatus" class="vst"></span>
+      </div>
+      <div id="vTop"></div>
+      <div id="vInfo" class="label" style="position:absolute;left:44px;right:44px;bottom:26px;text-align:center;font-size:24px"></div>
+    </div>
+  </section>
   <!-- 4. CABUTAN BERTUAH -->
   <section class="scene" id="s-cabutan">
     <div class="sc-title" style="top:26px"><span class="y">Cabutan</span> <span class="p">Bertuah</span></div>
@@ -78,17 +96,6 @@
     <div id="winList" class="glass"></div>
   </section>
 
-  <!-- 5. MONTAJ -->
-  <section class="scene" id="s-montaj">
-    <div id="mFrame">
-      <div class="slide" id="sl0"></div><div class="slide" id="sl1"></div>
-      <div id="mShade"></div>
-      <div id="mCard"></div>
-      <div id="mLower"><div class="mnum" id="mNum"></div><div><div class="mt" id="mTitle"></div><div class="ms" id="mSub"></div></div></div>
-      <div id="mBar"><i id="mProg"></i></div>
-      <div id="mIdle"><img src="media/logo.jpg" style="width:150px;border-radius:50%;border:5px solid #fff"><div class="poster-txt y" style="font-size:100px;margin-top:20px">Montaj</div><div class="label">Menunggu arahan dimainkan</div></div>
-    </div>
-  </section>
 
   <div id="gate">
     <img src="media/logo.jpg" style="width:130px;border-radius:50%;border:4px solid #fff">
@@ -96,7 +103,37 @@
     <div class="poster-txt p" style="font-size:110px;margin-top:-20px">&amp; Classy</div>
     <div class="pill" style="margin-top:20px;font-size:34px">Klik di mana-mana untuk mula (skrin penuh + bunyi)</div>
   </div>
-  <audio id="aud" preload="auto"></audio>
+  <!-- tydp -->
+  <section class="scene" id="s-tydp">
+    <img class="logo" src="media/logo.jpg" alt="" style="left:90px;top:50px;margin-left:0;width:120px;height:120px">
+    <div class="uc-photo glass pk">
+      <img src="media/tydp.jpg" alt="Puan Farrah Nadia" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="uc-ph">Letak gambar<br><small>media/tydp.jpg</small></div>
+    </div>
+    <div class="uc-txt">
+      <div class="pill" style="font-size:44px">Ucapan</div>
+      <div class="poster-txt y" style="font-size:150px;margin-top:34px;line-height:.95">TYDP<br>KELSIP</div>
+      <div class="uc-name">Puan Farrah Nadia</div>
+      <div class="script" style="font-size:52px;margin-top:26px">Checkered &amp; Classy</div>
+    </div>
+  </section>
+  <!-- penaung -->
+  <section class="scene" id="s-penaung">
+    <img class="logo" src="media/logo.jpg" alt="" style="left:90px;top:50px;margin-left:0;width:120px;height:120px">
+    <div class="uc-photo glass pk">
+      <img src="media/penaung.jpg" alt="YBhg. Datin Paduka Roslinah binti Md Jani" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="uc-ph">Letak gambar<br><small>media/penaung.jpg</small></div>
+    </div>
+    <div class="uc-txt">
+      <div class="pill" style="font-size:44px">Ucapan</div>
+      <div class="poster-txt y" style="font-size:150px;margin-top:34px;line-height:.95">Penaung<br>KELSIP</div>
+      <div class="uc-name">YBhg. Datin Paduka Roslinah binti Md Jani</div>
+      <div class="script" style="font-size:52px;margin-top:26px">Checkered &amp; Classy</div>
+    </div>
+  </section>
+  <a href="#" class="sc-ico" data-sc="tydp" title="Ucapan TYDP KELSIP" aria-label="Ucapan TYDP KELSIP"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></a>
+<a href="#" class="sc-ico" data-sc="penaung" title="Ucapan Penaung KELSIP" aria-label="Ucapan Penaung KELSIP"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></a>
+<a href="undi-voice.html" target="_blank" title="Halaman Undian Checkered Voice" aria-label="Halaman Undian" style="position:absolute;left:240px;bottom:20px;z-index:60;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(6,17,58,.6);border:2px solid rgba(255,255,255,.35);opacity:.45;text-decoration:none" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.45"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></a>
 <a href="lobi.html" title="Lobi Kehadiran" aria-label="Lobi Kehadiran" style="position:absolute;left:24px;bottom:20px;z-index:60;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(6,17,58,.6);border:2px solid rgba(255,255,255,.35);opacity:.45;text-decoration:none" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.45"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 2 2 3.4V19h6v-2.5c0-2.3-4.700-3.500-7-3.500z"/></svg></a>
 </div>
 <script src="js/vendor/qrcode.js"></script>
@@ -104,7 +141,7 @@
 <script src="js/common.js"></script>
 <script src="js/store.js"></script>
 <script src="js/bg.js"></script>
+<script src="js/voice-view.js"></script>
 <script src="js/screen.js"></script>
 <script src="js/draw.js"></script>
-<script src="js/montaj.js"></script>
 </body></html>

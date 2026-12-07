@@ -50,6 +50,17 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding:
 
     <div class="card"><h2>3. Undian</h2><div id="kats"></div></div>
 
+    <div class="card"><h2>Checkered Voice</h2>
+      <div><span class="stat" id="vP">0</span> pengundi</div>
+      <textarea id="vtext" placeholder="Senarai peserta, satu baris satu nama"></textarea>
+      <button class="gr" id="vsave">Simpan senarai peserta</button>
+      <div class="small">Tukar senarai sebelum undian dibuka. Tidak boleh ditukar selepas undi masuk.</div>
+      <div class="msg" id="vm"></div>
+      <div style="margin-top:8px"><button id="vOpen"></button><button id="vReveal"></button></div>
+      <div class="small">Skrin menunjukkan Peserta 1/2/3 sehingga butang View ditekan.</div>
+      <a href="voice.html" target="_blank"><button class="cy">Buka halaman projektor Voice ↗</button></a>
+      <div class="small" id="vRank" style="margin-top:6px"></div>
+    </div>
     <div class="card"><h2>4. Cabutan Bertuah</h2>
       <div><span class="stat" id="stW">0</span> / <span id="stP">0</span> dicabut</div>
       <button class="pk" id="drawNext" style="font-size:18px;padding:14px 22px">🎲 Cabut Hadiah Seterusnya</button>
@@ -58,11 +69,6 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding:
       <h2 style="margin-top:12px">Senarai hadiah (satu baris satu hadiah)</h2>
       <textarea id="ptext"></textarea><button class="gr" id="psave">Simpan senarai hadiah</button>
       <div class="small">Di skrin: klik atau tekan Esc untuk tutup paparan pemenang.</div>
-    </div>
-
-    <div class="card"><h2>5. Montaj</h2>
-      <select id="aud"></select><div class="small">Letak fail lagu (mp3/m4a) dalam <code>media/audio/</code> dan senaraikan nama fail dalam <code>audio.json</code>. Masa montaj disesuaikan dengan panjang lagu.</div>
-      <div style="margin-top:8px"><button class="pk" data-m="play">▶ Main dari awal</button><button data-m="pause">⏸ Jeda</button><button data-m="resume">⏯ Sambung</button><button class="gr" data-m="stop">⏹ Henti</button></div>
     </div>
 
     <div class="card"><h2>Reset</h2>
@@ -83,14 +89,13 @@ async function login() {
   if (r.ok) { sessionStorage.pin = pin; $('#login').style.display = 'none'; $('#app').style.display = 'block'; boot(); } else { delete sessionStorage.pin; $('#lm').textContent = pin ? (r.msg || 'PIN salah') : 'Sila masukkan PIN'; }
 }
 $('#go').onclick = () => { pin = $('#pin').value.trim(); login(); }; $('#pin').onkeydown = (e) => e.key === 'Enter' && $('#go').click();
-if (pin) login();
+login(); // cuba masuk terus; borang PIN hanya kekal jika pelayan memerlukan PIN
 
-const SC = [['backdrop', '1 Backdrop'], ['hadir', '2 Kehadiran'], ['undi', '3 Undian'], ['cabutan', '4 Cabutan'], ['montaj', '5 Montaj']];
+const SC = [['backdrop', '1 Backdrop'], ['hadir', '2 Kehadiran'], ['undi', '3 Undian'], ['voice', 'Checkered Voice'], ['cabutan', '4 Cabutan'], ['tydp', 'Ucapan TYDP'], ['penaung', 'Ucapan Penaung']];
 async function refresh() { D = await api('/api/admin/data', null, pin); renderD(); }
 function boot() {
   $('#scenes').innerHTML = SC.map(([k, n]) => `<button class="cy" data-s="${k}">${n}</button>`).join('');
   subscribe((s) => { S = s; $('#scenes').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === s.scene)); refresh(); });
-  fetch('audio.json').then((r) => r.json()).then((l) => { $('#aud').innerHTML = '<option value="">(Tiada lagu / senyap)</option>' + l.map((x) => `<option value="${x}">${decodeURIComponent(x.split('/').pop())}</option>`).join(''); if (l[0]) $('#aud').value = l[0]; });
 }
 function renderD() {
   if (document.activeElement !== $('#base')) $('#base').value = D.baseUrl;
@@ -102,6 +107,12 @@ function renderD() {
     <button class="${k.open ? 'pk' : 'cy'}" data-u="${k.id}" data-o="${!k.open}">${k.open ? '⏹ Tutup undian' : '▶ Buka undian'}</button>
     <button class="${k.show ? 'pk' : 'cy'}" data-u="${k.id}" data-sh="${!k.show}">${k.show ? 'Sorok keputusan' : '🏆 Tunjuk keputusan'}</button>
     <div class="small">${k.hasil.slice(0, 5).map((r) => esc(r.nama) + ' (' + r.n + ')').join(' &bull; ') || 'Belum ada undi'}</div></div>`).join('');
+  const V = D.voice;
+  $('#vP').textContent = V.pengundi;
+  $('#vOpen').className = V.open ? 'pk' : 'cy'; $('#vOpen').dataset.vo = !V.open; $('#vOpen').textContent = V.open ? '⏹ Tutup undian' : '▶ Buka undian';
+  $('#vReveal').className = V.reveal ? 'pk' : 'cy'; $('#vReveal').dataset.vr = !V.reveal; $('#vReveal').textContent = V.reveal ? 'Sorok nama semula' : '👁 View: dedahkan nama sebenar';
+  $('#vRank').innerHTML = V.ranking.slice(0, 5).map((r, i) => (i + 1) + '. ' + esc(r.nama) + ' (' + r.n + ')').join('<br>') || 'Belum ada peserta';
+  if (document.activeElement !== $('#vtext')) $('#vtext').value = V.peserta.join('\n');
   const done = D.prizes.filter((p) => p.pemenang).length;
   $('#stW').textContent = done; $('#stP').textContent = D.prizes.length;
   const gn = (id) => D.guests.find((g) => g.id === id)?.nama || '';
@@ -115,13 +126,15 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.s) await A('/scene', { scene: b.dataset.s });
   else if (b.dataset.h) await A('/hadir', { id: b.dataset.h, hadir: b.dataset.v === 'true' });
   else if (b.dataset.u) await A('/undi', { kat: b.dataset.u, ...(b.dataset.o !== undefined ? { open: b.dataset.o === 'true' } : { show: b.dataset.sh === 'true' }) });
-  else if (b.dataset.m) await A('/montaj', { cmd: b.dataset.m, audio: $('#aud').value });
   else if (b.dataset.r) { if (confirm('Pasti reset ' + b.dataset.r + '?')) await A('/reset', { what: b.dataset.r }); }
   else if (b.dataset.draw) { const r = await A('/draw', { no: b.dataset.draw }); if (!r.ok) say('#dm', r.msg); }
   else if (b.dataset.redo) { if (confirm('Pemenang tiada di tempat? Cabut semula hadiah ini.')) await A('/draw/redo', { no: b.dataset.redo }); }
   else if (b.id === 'drawNext') { const r = await A('/draw'); say('#dm', r.ok ? 'Dicabut: ' + r.draw.pemenang : r.msg); }
   else if (b.id === 'gimp') { const r = await A('/guests', { text: $('#gtext').value }); say('#gm', r.ok ? `Ditambah ${r.ditambah}, jumlah ${r.jumlah}` : r.msg); if (r.ok) $('#gtext').value = ''; }
   else if (b.id === 'demo') { if (confirm('Ganti semua data tetamu dengan 80 nama demo?')) await A('/demo', {}); }
+  else if (b.dataset.vo) await A('/voice/open', { open: b.dataset.vo === 'true' });
+  else if (b.dataset.vr) await A('/voice/reveal', { reveal: b.dataset.vr === 'true' });
+  else if (b.id === 'vsave') { const r = await A('/voice', { text: $('#vtext').value }); say('#vm', r.ok ? 'Disimpan: ' + r.jumlah + ' peserta' : r.msg); }
   else if (b.id === 'psave') { const r = await A('/prizes', { text: $('#ptext').value }); say('#dm', r.ok ? 'Disimpan: ' + r.jumlah + ' hadiah' : r.msg); }
   else if (b.id === 'setBase') await A('/baseurl', { url: $('#base').value });
 });

@@ -70,6 +70,7 @@ function checkin_(t, b) {
 
 function vote_(t, b) {
   const device = norm_(b.device), kat = norm_(b.kat);
+  if (kat === 'voice') return voteVoice_(t, b, device); // tidak perlu daftar kehadiran
   let meId = null;
   for (const id in t.guests) if (t.guests[id].device === device && t.guests[id].hadir) meId = id;
   if (!meId) return { ok: false, msg: 'Sila daftar kehadiran dahulu' };
@@ -83,10 +84,23 @@ function vote_(t, b) {
   return { ok: true };
 }
 
+// Checkered Voice: tanpa pendaftaran. Pengundi dikenali melalui ID peranti; 1-2 peserta berbeza, sekali hantar sahaja.
+function voteVoice_(t, b, meId) {
+  if (!/^[\w-]{8,80}$/.test(meId)) return { ok: false, msg: 'Peranti tidak sah' };
+  if (!(t.state.open && t.state.open.voice === true)) return { ok: false, msg: 'Undian belum dibuka atau sudah ditutup' };
+  const list = Array.isArray(b.calons) ? b.calons.map(String) : [];
+  const uniq = list.filter((c, i) => list.indexOf(c) === i);
+  if (uniq.length < 1 || uniq.length > 2 || uniq.length !== list.length) return { ok: false, msg: 'Pilih 1 atau 2 peserta sahaja' };
+  const peserta = (t.state.voice && t.state.voice.peserta) || {};
+  for (const c of uniq) if (!/^[\w-]+$/.test(c) || !peserta[c]) return { ok: false, msg: 'Peserta tidak sah' };
+  for (const k in t.votes) if (t.votes[k].kat === 'voice' && t.votes[k].voter === meId) return { ok: false, msg: 'Anda sudah mengundi Checkered Voice' };
+  uniq.forEach((c) => { t.votes['voice_' + meId + '_' + c] = { kat: 'voice', voter: meId, calon: c, masa: Date.now() }; });
+  return { ok: true };
+}
 function admin_(t, b) {
   const pin = PropertiesService.getScriptProperties().getProperty('ADMIN_PIN');
-  if (!pin) return { ok: false, msg: 'ADMIN_PIN belum ditetapkan dalam Script properties' };
-  if (String(b.pin) !== pin) return { ok: false, msg: 'PIN salah' };
+  // Jika ADMIN_PIN kosong atau tiada, admin tidak memerlukan PIN.
+  if (pin && String(b.pin) !== pin) return { ok: false, msg: 'PIN salah' };
   const conds = b.conds || [];
   for (const c of conds) {
     const v = getPath_(t, c.path);

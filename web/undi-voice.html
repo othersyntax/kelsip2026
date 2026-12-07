@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkered Voice - Undian</title>
+<link rel="stylesheet" href="css/theme.css">
+</head><body class="m">
+<div class="mwrap">
+  <div style="font-size:clamp(16px,5.2vw,26px);margin-top:6px"><div class="vbanner"><svg class="vmic" viewBox="0 0 100 170" aria-hidden="true"><defs><linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#8a97a8"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#7d8aa0"/></linearGradient></defs><g transform="rotate(14 50 85)"><path d="M40 108h20l-3 26H43z" fill="url(#mg)" stroke="#2a3140" stroke-width="3"/><rect x="42" y="132" width="16" height="30" rx="4" fill="url(#mg)" stroke="#2a3140" stroke-width="3"/><rect x="14" y="6" width="72" height="104" rx="36" fill="url(#mg)" stroke="#2a3140" stroke-width="4"/><g stroke="#2a3140" stroke-width="5" stroke-linecap="round"><path d="M24 30h52M20 46h60M20 62h60M22 78h56M28 94h44"/></g></g></svg><div class="vtxt"><div class="v1">Checkered</div><div class="v2">Voice</div><div class="v3">Serlahkan keunikan suara<br>dan buktikan bakat anda!</div></div></div></div>
+  <div class="mcard" id="card"><p class="msg">Memuatkan...</p></div>
+</div>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script>
+let state = null, list = null, sel = [], voted = false, busy = false, loading = false;
+async function init() {
+  const r = await api('/api/voice/status?device=' + device);
+  voted = !!r.voted;
+  subscribe((s) => { state = s; render(); });
+}
+async function loadList() { loading = true; list = await api('/api/voice/peserta'); render(); }
+function render() {
+  if (!state || !state.voice) return;
+  const v = state.voice, el = $('#card');
+  if (voted) { el.innerHTML = '<div style="text-align:center"><div style="font-size:60px">🎤</div><h2 style="font-size:28px;margin-top:6px">Terima kasih!</h2><p style="opacity:.9">Undian anda telah direkodkan.</p></div>'; return; }
+  if (!v.open) { el.innerHTML = '<p class="msg" style="font-size:18px">Undian belum dibuka atau sudah ditutup.<br><small style="opacity:.8">Halaman ini dikemas kini secara automatik.</small></p>'; return; }
+  if (!list) { if (!loading) loadList(); el.innerHTML = '<p class="msg">Memuatkan...</p>'; return; }
+  el.innerHTML = '<h2>Pilih sehingga 2 peserta</h2>' +
+    list.map((c) => `<button class="opt ${sel.includes(c.id) ? 'sel' : ''}" data-v="${c.id}">${esc(c.nama)}</button>`).join('') +
+    `<button class="mb pink" id="send" ${sel.length && !busy ? '' : 'disabled'}>Hantar Undi (${sel.length}/2)</button><div class="msg err" id="m"></div>`;
+}
+document.addEventListener('click', async (e) => {
+  const o = e.target.closest('.opt[data-v]');
+  if (o) { const id = o.dataset.v; sel = sel.includes(id) ? sel.filter((x) => x !== id) : sel.length < 2 ? [...sel, id] : [sel[1], id]; render(); return; }
+  if (e.target.id === 'send') {
+    busy = true; render();
+    const r = await api('/api/voice/undi', { device, calons: sel });
+    busy = false;
+    if (r.ok || /sudah mengundi/.test(r.msg || '')) { voted = true; render(); } else { render(); $('#m').textContent = r.msg || 'Gagal'; }
+  }
+});
+init();
+</script></body></html>

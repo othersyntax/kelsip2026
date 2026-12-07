@@ -78,3 +78,34 @@
 @keyframes pop { from { opacity: 0; transform: scale(.3) rotate(-8deg); } }
 #mIdle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, var(--navy2), #02061a); z-index: 5; }
 #mIdle.hide { display: none; }
+
+/* ucapan */
+.uc-photo { left: 110px; top: 200px; width: 700px; height: 820px; padding: 18px; overflow: hidden; }
+.uc-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; display: block; }
+.uc-ph { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; flex-direction: column; text-align: center; border-radius: 22px; background: rgba(255,255,255,.08); font-family: 'Lilita'; font-size: 54px; color: var(--yellow); }
+.uc-ph small { font: 600 22px 'Poppins'; opacity: .7; margin-top: 8px; }
+.uc-txt { position: absolute; left: 900px; right: 80px; top: 230px; }
+.uc-name { margin-top: 38px; padding: 26px 34px; border-radius: 28px; background: rgba(6,17,58,.75); border: 4px solid var(--cyan); font-size: 60px; font-weight: 800; line-height: 1.15; }
+/* ikon pintasan di skrin */
+.sc-ico { position: absolute; bottom: 20px; z-index: 60; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(6,17,58,.6); border: 2px solid rgba(255,255,255,.35); opacity: .45; text-decoration: none; }
+.sc-ico:hover, .sc-ico.act { opacity: 1; }
+.sc-ico.act { border-color: var(--yellow); }
+.sc-ico[data-sc="tydp"] { left: 96px; } .sc-ico[data-sc="penaung"] { left: 168px; }
+
+/* Checkered Voice */
+.vst { padding: 4px 18px; border-radius: 99px; font-weight: 800; font-size: 20px; letter-spacing: 3px; background: #667; color: #ddd; }
+.vst.on { background: var(--cyan); color: var(--navy); animation: pulse 1.4s infinite; }
+#vTop { margin-top: 24px; }
+.vrow { display: flex; align-items: center; gap: 30px; height: 170px; margin-bottom: 16px; padding: 0 34px; border-radius: 28px; background: rgba(255,255,255,.1); }
+.vrow.r1 { background: linear-gradient(90deg, rgba(255,194,26,.3), rgba(255,46,147,.2)); }
+.vrow.empty { opacity: .35; }
+.vrank { font-family: 'Lilita'; font-size: 120px; line-height: 1; width: 90px; text-align: center; color: var(--yellow); text-shadow: 5px 6px 0 var(--ink); }
+.vmid { flex: 1; min-width: 0; }
+.vname { font-family: 'Lilita'; font-size: 66px; line-height: 1.05; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vname small { display: block; font-family: 'Poppins'; font-size: 24px; font-weight: 700; opacity: .75; letter-spacing: 3px; }
+.vname .real { color: var(--yellow); animation: vflip .8s both; }
+@keyframes vflip { from { opacity: 0; transform: rotateX(90deg) scale(.8); } to { opacity: 1; transform: none; } }
+.vrow .rt { height: 24px; border-radius: 99px; background: rgba(255,255,255,.15); margin-top: 8px; overflow: hidden; }
+.vrow .rt i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--blue)); transition: width 1s; }
+.vrow.r1 .rt i { background: linear-gradient(90deg, var(--yellow), var(--pink)); }
+.vn { font-family: 'Lilita'; font-size: 100px; min-width: 130px; text-align: right; color: var(--yellow); text-shadow: 5px 6px 0 var(--ink); }

@@ -16,21 +16,33 @@ $('#gate').addEventListener('click', () => {
 addEventListener('keydown', (e) => { if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
 
 let S = null, prevScene = null, lastArrival = null, tickTimer = null;
-const SCENES = ['backdrop', 'hadir', 'undi', 'cabutan', 'montaj'];
+const SCENES = ['backdrop', 'hadir', 'undi', 'voice', 'cabutan', 'tydp', 'penaung'];
 
+// Paparan sebenar: pilihan setempat (ikon) mengatasi paparan admin sehingga admin menukar paparan atau ikon ditekan semula
+let localScene = null, remoteScene = null;
+function showScene(name) {
+  if (name === prevScene) return;
+  SCENES.forEach((n) => $('#s-' + n).classList.toggle('on', n === name));
+  bgState.targetDim = name === 'backdrop' ? 0 : name === 'montaj' ? 0.9 : 0.5;
+  bgState.off = name === 'montaj';
+  prevScene = name;
+}
+function syncIcons() { document.querySelectorAll('.sc-ico').forEach((a) => a.classList.toggle('act', a.dataset.sc === localScene)); }
+document.querySelectorAll('.sc-ico').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault(); e.stopPropagation();
+  localScene = localScene === a.dataset.sc ? null : a.dataset.sc;
+  showScene(localScene || (S && S.scene) || 'backdrop'); syncIcons();
+}));
 subscribe((s) => {
+  if (s.scene === 'montaj') s = { ...s, scene: 'backdrop' }; // montaj dimatikan
   const first = !S; S = s;
-  if (s.scene !== prevScene) {
-    SCENES.forEach((n) => $('#s-' + n).classList.toggle('on', n === s.scene));
-    bgState.targetDim = s.scene === 'backdrop' ? 0 : s.scene === 'montaj' ? 0.9 : 0.5;
-    bgState.off = s.scene === 'montaj';
-    prevScene = s.scene;
-  }
+  if (s.scene !== remoteScene) { remoteScene = s.scene; localScene = null; syncIcons(); }
+  showScene(localScene || s.scene);
   renderHadir(s, first);
   updateTicker();
   renderUndi(s);
+  renderVoice(s);
   if (window.onDrawState) onDrawState(s, first);
-  if (window.onMontajState) onMontajState(s, first);
 });
 
 // ---------- Backdrop: tetamu terkini ----------

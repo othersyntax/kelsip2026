@@ -15,7 +15,7 @@
   let offset = 0, gen = 0, lastSig = '';
   window.nowSrv = () => Date.now() + offset;
   // ---------- Cermin data ----------
-  let db = { guests: [], votes: [], prizes: [], state: { scene: 'backdrop', open: {}, show: {}, draw: null, montaj: { cmd: 'stop', ts: 0 } }, rawPrizes: false };
+  let db = { guests: [], votes: [], prizes: [], state: { scene: 'backdrop', open: {}, show: {}, draw: null, montaj: { cmd: 'stop', ts: 0 }, voice: { peserta: {}, reveal: false } }, rawPrizes: false };
   let ready = false; const waiters = []; const subs = new Set();
   const whenReady = () => (ready ? Promise.resolve() : new Promise((res) => waiters.push(res)));
   const pk = (no) => 'p' + String(no).padStart(3, '0');
@@ -30,7 +30,7 @@
     db.rawPrizes = pr.length > 0;
     db.prizes = pr.length ? pr : Array.from({ length: CFG.bilanganHadiah }, (_, i) => ({ no: i + 1, nama: `Hadiah ${i + 1}`, pemenang: null, skip: [] }));
     const st = raw.state || {};
-    db.state = { scene: st.scene || 'backdrop', open: st.open || {}, show: st.show || {}, draw: st.draw ? { ...st.draw, nama: Object.values(st.draw.nama || {}) } : null, montaj: st.montaj || { cmd: 'stop', ts: 0 }, baseUrl: st.baseUrl || '' };
+    db.state = { scene: st.scene || 'backdrop', open: st.open || {}, show: st.show || {}, draw: st.draw ? { ...st.draw, nama: Object.values(st.draw.nama || {}) } : null, montaj: st.montaj || { cmd: 'stop', ts: 0 }, voice: { peserta: (st.voice && st.voice.peserta) || {}, reveal: !!(st.voice && st.voice.reveal) }, baseUrl: st.baseUrl || '' };
     if (!ready) { ready = true; waiters.splice(0).forEach((f) => f()); }
     const s = publicState(); subs.forEach((f) => f(s));
   }
@@ -50,11 +50,14 @@
     if (j.ok && g === gen) ingest(j.tree, j.now); // abaikan jika ada penulisan semasa permintaan
   }
   // Skrin dan admin: kerap. Telefon tetamu: perlahan (kuota Apps Script).
-  const POLL = /(screen|admin|lobi)\.html$|\/(screen|admin|lobi)\/?$/.test(location.pathname) ? 2500 : 10000;
+  const LOBI = /lobi\.html$|\/lobi\/?$/.test(location.pathname);
+  const POLL = LOBI ? 1200 : /(^|\/)(screen|admin|voice)(\.html)?\/?$/.test(location.pathname) ? 2500 : 10000;
   if (configured) {
     const loop = async () => {
-      if (!document.hidden) { try { await pull(); } catch (e) { console.warn('poll', e); } }
-      setTimeout(loop, POLL + Math.random() * 500);
+      const t0 = Date.now();
+      if (!document.hidden && !window.STOP_POLL) { try { await pull(); } catch (e) { console.warn('poll', e); } }
+      // jarak dikira dari permulaan permintaan, supaya permintaan lambat tidak menambah tunggu
+      setTimeout(loop, Math.max(200, POLL - (Date.now() - t0)) + Math.random() * 200);
     };
     loop();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull().catch(() => {}); });
@@ -77,6 +80,13 @@
     db.votes.filter((v) => v.kat === kat).forEach((v) => (c[v.calon] = (c[v.calon] || 0) + 1));
     return Object.entries(c).map(([id, n]) => ({ nama: byId(id)?.nama || '?', n })).sort((a, b) => b.n - a.n);
   }
+  // Checkered Voice: peserta disusun mengikut nombor (v1, v2, ...); undi 1-2 peserta bagi setiap tetamu
+  const vList = () => Object.entries(db.state.voice.peserta).sort((a, b) => parseInt(a[0].slice(1), 10) - parseInt(b[0].slice(1), 10)).map(([id, nama]) => ({ id, nama }));
+  function voiceRank() {
+    const c = {};
+    db.votes.filter((v) => v.kat === 'voice').forEach((v) => (c[v.calon] = (c[v.calon] || 0) + 1));
+    return vList().map((p, i) => ({ ...p, n: c[p.id] || 0, i })).sort((a, b) => b.n - a.n || a.i - b.i);
+  }
   function eligible(prize) {
     const won = new Set(db.prizes.map((p) => p.pemenang).filter(Boolean));
     return db.guests.filter((g) => g.hadir && !won.has(g.id) && !(prize && prize.skip.includes(g.id)));
@@ -92,6 +102,12 @@
         if (o.show) o.hasil = tally(k.id);
         return o;
       }),
+      voice: (() => {
+        const vs = db.votes.filter((v) => v.kat === 'voice'), rv = db.state.voice.reveal;
+        // Nama sebenar hanya dimasukkan dalam data skrin selepas admin tekan butang dedah
+        const top = voiceRank().filter((r) => r.n > 0).slice(0, 3).map((r, i) => ({ label: 'Peserta ' + (i + 1), n: r.n, nama: rv ? r.nama : null }));
+        return { open: !!db.state.open.voice, reveal: rv, pengundi: new Set(vs.map((v) => v.voter)).size, undi: vs.length, peserta: vList().length, top };
+      })(),
       cabutan: { prizes: db.prizes.map((p) => ({ no: p.no, nama: p.nama, pemenang: p.pemenang ? byId(p.pemenang)?.nama : null })), layak: lay.length, layakNama: lay.map((g) => g.nama), draw: db.state.draw },
       montaj: db.state.montaj,
     };
@@ -118,6 +134,9 @@
     if (!k) return [];
     return db.guests.filter((g) => g.hadir && (!k.jantina || !g.jantina || g.jantina === k.jantina)).map((g) => ({ id: g.id, nama: g.nama })).sort((a, b) => a.nama.localeCompare(b.nama));
   };
+  H.voicePeserta = () => vList().map((p) => ({ id: p.id, nama: p.nama })).sort((a, b) => a.nama.localeCompare(b.nama));
+  H.voiceStatus = (device) => ({ voted: db.votes.some((v) => v.kat === 'voice' && v.voter === device) });
+  H.voiceUndi = async ({ device, calons }) => post({ action: 'vote', device, kat: 'voice', calons });
   H.undi = async ({ device, kat, calon }) => post({ action: 'vote', device, kat, calon });
   // ---------- Admin ----------
   const A = {};
@@ -129,6 +148,7 @@
     guests: db.guests.map(({ id, nama, jantina, hadir }) => ({ id, nama, jantina, hadir })),
     kategori: KAT.map((k) => ({ ...k, hasil: tally(k.id), open: !!db.state.open[k.id], show: !!db.state.show[k.id] })),
     prizes: db.prizes, baseUrl: baseUrl(),
+    voice: { open: !!db.state.open.voice, reveal: db.state.voice.reveal, peserta: vList().map((p) => p.nama), pengundi: new Set(db.votes.filter((v) => v.kat === 'voice').map((v) => v.voter)).size, ranking: voiceRank().map((r) => ({ nama: r.nama, n: r.n })) },
   });
   A.scene = async (b) => { await adm({ 'state/scene': String(b.scene) }); return { ok: true }; };
   A.baseurl = async (b) => { await adm({ 'state/baseUrl': normS(b.url) || null }); return { ok: true, baseUrl: baseUrl() }; };
@@ -159,6 +179,15 @@
     if (typeof b.show === 'boolean') up[`state/show/${b.kat}`] = b.show;
     await adm(up); return { ok: true };
   };
+  A.voice = async (b) => {
+    const names = String(b.text || '').split(/\r?\n/).map(normS).filter(Boolean);
+    if (!names.length) return { ok: false, msg: 'Senarai kosong' };
+    if (db.votes.some((v) => v.kat === 'voice')) return { ok: false, msg: 'Undi sudah masuk. Kosongkan undi dahulu sebelum tukar senarai.' };
+    await adm({ 'state/voice/peserta': Object.fromEntries(names.map((n, i) => ['v' + (i + 1), n])) });
+    return { ok: true, jumlah: names.length };
+  };
+  A['voice/open'] = async (b) => { await adm({ 'state/open/voice': !!b.open }); return { ok: true }; };
+  A['voice/reveal'] = async (b) => { await adm({ 'state/voice/reveal': !!b.reveal }); return { ok: true }; };
   A.prizes = async (b) => {
     const lines = String(b.text || '').split(/\r?\n/).map(normS).filter(Boolean);
     if (!lines.length) return { ok: false, msg: 'Senarai kosong' };
@@ -195,7 +224,8 @@
   };
   A.montaj = async (b) => {
     const cmd = String(b.cmd);
-    await adm({ 'state/scene': 'montaj', 'state/montaj': { cmd, ts: nowSrv(), audio: cmd === 'play' ? b.audio || null : db.state.montaj.audio || null } });
+    const scene = cmd !== 'stop' ? 'montaj' : db.state.scene === 'montaj' ? 'backdrop' : db.state.scene; // Henti: keluar dari skrin montaj
+    await adm({ 'state/scene': scene, 'state/montaj': { cmd, ts: nowSrv(), audio: cmd === 'play' ? b.audio || null : db.state.montaj.audio || null } });
     return { ok: true };
   };
   A.demo = async (b) => {
@@ -211,9 +241,9 @@
   };
   A.reset = async (b) => {
     const w = b.what, up = {};
-    if (w === 'undi') up.votes = null;
+    if (w === 'undi') { up.votes = null; up['state/voice/reveal'] = false; }
     if (w === 'cabutan') { Object.assign(up, clearPrizes()); up['state/draw'] = null; }
-    if (w === 'semua') Object.assign(up, { guests: null, votes: null, 'state/draw': null, 'state/open': null, 'state/show': null }, clearPrizes());
+    if (w === 'semua') Object.assign(up, { guests: null, votes: null, 'state/draw': null, 'state/open': null, 'state/show': null, 'state/voice': null }, clearPrizes());
     if (Object.keys(up).length) await adm(up);
     return { ok: true };
   };
@@ -233,6 +263,9 @@
       if (p === '/api/hadir') return await H.hadir(body || {});
       if (p === '/api/me') return H.me(q.get('device'));
       if (p.startsWith('/api/calon/')) return H.calon(p.slice(11));
+      if (p === '/api/voice/peserta') return H.voicePeserta();
+      if (p === '/api/voice/status') return H.voiceStatus(q.get('device'));
+      if (p === '/api/voice/undi') return await H.voiceUndi(body || {});
       if (p === '/api/undi') return await H.undi(body || {});
       return { ok: false, msg: 'Tidak dikenali' };
     } catch (e) {

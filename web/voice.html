@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkered Voice - Skrin</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/screen.css">
+</head><body>
+<div id="stage">
+  <canvas id="bg" width="960" height="540"></canvas>
+  <section class="scene on" id="s-voice">
+    <div class="vbanner-big" style="position:absolute;left:50%;top:22px;transform:translateX(-50%);font-size:38px;width:900px"><div class="vbanner"><svg class="vmic" viewBox="0 0 100 170" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" x2="1"><stop offset="0" stop-color="#8a97a8"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#7d8aa0"/></linearGradient></defs><g transform="rotate(14 50 85)"><path d="M40 108h20l-3 26H43z" fill="url(#mg2)" stroke="#2a3140" stroke-width="3"/><rect x="42" y="132" width="16" height="30" rx="4" fill="url(#mg2)" stroke="#2a3140" stroke-width="3"/><rect x="14" y="6" width="72" height="104" rx="36" fill="url(#mg2)" stroke="#2a3140" stroke-width="4"/><g stroke="#2a3140" stroke-width="5" stroke-linecap="round"><path d="M24 30h52M20 46h60M20 62h60M22 78h56M28 94h44"/></g></g></svg><div class="vtxt"><div class="v1">Checkered</div><div class="v2">Voice</div><div class="v3">Serlahkan keunikan suara<br>dan buktikan bakat anda!</div></div></div></div>
+    <div class="glass pk qrbox" style="left:90px;top:262px;width:480px;height:770px">
+      <div class="label" style="text-align:center">Imbas untuk undi</div>
+      <img id="qrVoice" class="qr" alt="">
+      <div class="qrurl" id="urlVoice" style="font-size:18px"></div>
+      <div style="text-align:center;font-size:20px;opacity:.85;margin-top:8px">Tidak perlu daftar.<br>Pilih sehingga 2 peserta.</div>
+    </div>
+    <div class="glass" style="left:610px;top:262px;width:1220px;height:770px;padding:30px 44px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="label" style="font-size:30px">Top 3 Semasa</div>
+        <span id="vStatus" class="vst"></span>
+      </div>
+      <div id="vTop"></div>
+      <div id="vInfo" class="label" style="position:absolute;left:44px;right:44px;bottom:26px;text-align:center;font-size:24px"></div>
+    </div>
+  </section>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/voice-view.js"></script>
+<script>
+const stage = $('#stage');
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${s})`;
+  stage.style.marginLeft = `${-960 * s}px`; stage.style.marginTop = `${-540 * s}px`;
+  stage.style.left = '50%'; stage.style.top = '50%';
+}
+addEventListener('resize', fit); fit();
+bgState.targetDim = 0.5;
+addEventListener('keydown', (e) => { if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
+subscribe(renderVoice);
+</script>
+</body></html>
