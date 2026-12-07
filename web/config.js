@@ -14,6 +14,19 @@ window.EVENT_CFG = {
     { id: 'multitasking', nama: 'Terpaling Multitasking' },
     { id: 'mendonia', nama: 'Terpaling Mendonia' },
   ],
+  // Best Dress King & Queen: id mesti sama dengan BESTDRESS dalam apps-script/Code.gs
+  bestdress: [
+    { id: 'bdking', nama: 'King', calon: [
+      { id: 'k1', nama: 'Hafiz Yusoff', unit: 'Unit Tanah' },
+      { id: 'k2', nama: 'Nor Sharul', unit: 'Teknikal' },
+      { id: 'k3', nama: 'Rizal Ahmad', unit: 'TSUB' },
+    ] },
+    { id: 'bdqueen', nama: 'Queen', calon: [
+      { id: 'q1', nama: 'Normiza', unit: 'Admin' },
+      { id: 'q2', nama: 'Hairul Ameelda', unit: '' },
+      { id: 'q3', nama: 'Tuan Farhana', unit: '' },
+    ] },
+  ],
   kategori: [
     { id: 'menyerlah', nama: 'Anugerah Checkers Paling Menyerlah', jantina: '' },
     { id: 'king', nama: 'Best Dress - King', jantina: 'L' },

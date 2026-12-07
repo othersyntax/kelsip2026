@@ -56,6 +56,12 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding:
       <div class="small">5 kategori dibuka atau ditutup serentak. Undi disimpan dalam tab <code>votes</code> di Google Sheet (lajur kat dan calonNama). Tiada paparan keputusan.</div>
       <a href="terpaling.html" target="_blank"><button class="cy">Buka halaman QR Terpaling ↗</button></a>
     </div>
+    <div class="card"><h2>Best Dress King &amp; Queen</h2>
+      <button id="bdOpen"></button>
+      <div class="small" id="bdRes"></div>
+      <div class="small">King dan Queen dibuka atau ditutup serentak. Satu undi setiap kategori bagi setiap peranti.</div>
+      <a href="bestdress.html" target="_blank"><button class="cy">Buka halaman QR Best Dress ↗</button></a>
+    </div>
     <div class="card"><h2>Checkered Voice</h2>
       <div><span class="stat" id="vP">0</span> pengundi</div>
       <textarea id="vtext" placeholder="Senarai peserta, satu baris satu nama"></textarea>
@@ -116,6 +122,9 @@ function renderD() {
   const T = D.terpaling;
   $('#tpN').textContent = T.jumlah;
   $('#tpOpen').className = T.open ? 'pk' : 'cy'; $('#tpOpen').dataset.to = !T.open; $('#tpOpen').textContent = T.open ? '⏹ Tutup semua undian' : '▶ Buka semua undian';
+  const B = D.bestdress;
+  $('#bdOpen').className = B.open ? 'pk' : 'cy'; $('#bdOpen').dataset.bo = !B.open; $('#bdOpen').textContent = B.open ? '⏹ Tutup semua undian' : '▶ Buka semua undian';
+  $('#bdRes').innerHTML = B.kategori.map((k) => '<b>' + esc(k.nama) + '</b>: ' + k.calon.map((c) => esc(c.nama) + ' (' + c.n + ')').join(' &bull; ')).join('<br>');
   const V = D.voice;
   $('#vP').textContent = V.pengundi;
   $('#vOpen').className = V.open ? 'pk' : 'cy'; $('#vOpen').dataset.vo = !V.open; $('#vOpen').textContent = V.open ? '⏹ Tutup undian' : '▶ Buka undian';
@@ -142,6 +151,7 @@ document.addEventListener('click', async (e) => {
   else if (b.id === 'gimp') { const r = await A('/guests', { text: $('#gtext').value }); say('#gm', r.ok ? `Ditambah ${r.ditambah}, jumlah ${r.jumlah}` : r.msg); if (r.ok) $('#gtext').value = ''; }
   else if (b.id === 'demo') { if (confirm('Ganti semua data tetamu dengan 80 nama demo?')) await A('/demo', {}); }
   else if (b.dataset.to) await A('/terpaling/open', { open: b.dataset.to === 'true' });
+  else if (b.dataset.bo) await A('/bestdress/open', { open: b.dataset.bo === 'true' });
   else if (b.dataset.vo) await A('/voice/open', { open: b.dataset.vo === 'true' });
   else if (b.dataset.vr) await A('/voice/reveal', { reveal: b.dataset.vr === 'true' });
   else if (b.id === 'vsave') { const r = await A('/voice', { text: $('#vtext').value }); say('#vm', r.ok ? 'Disimpan: ' + r.jumlah + ' peserta' : r.msg); }

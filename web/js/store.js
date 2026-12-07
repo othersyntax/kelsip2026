@@ -3,6 +3,7 @@
 (function () {
   const CFG = window.EVENT_CFG, URL_ = window.SHEETS_URL;
   const KAT = CFG.kategori;
+  const BD = CFG.bestdress || [];
   const configured = URL_ && !/ISI_/.test(URL_);
   if (!configured) {
     document.addEventListener('DOMContentLoaded', () => {
@@ -51,7 +52,7 @@
   }
   // Skrin dan admin: kerap. Telefon tetamu: perlahan (kuota Apps Script).
   const LOBI = /lobi\.html$|\/lobi\/?$/.test(location.pathname);
-  const POLL = LOBI ? 1200 : /(^|\/)(screen|admin|voice|terpaling)(\.html)?\/?$/.test(location.pathname) ? 2500 : 10000;
+  const POLL = LOBI ? 1200 : /(^|\/)(screen|admin|voice|terpaling|bestdress)(\.html)?\/?$/.test(location.pathname) ? 2500 : 10000;
   if (configured) {
     const loop = async () => {
       const t0 = Date.now();
@@ -103,6 +104,7 @@
         return o;
       }),
       terpaling: (CFG.terpaling || []).map((k) => ({ id: k.id, nama: k.nama, open: db.state.open[k.id] !== false })),
+      bestdress: BD.map((k) => ({ id: k.id, nama: k.nama, open: db.state.open[k.id] !== false, calon: k.calon })),
       voice: (() => {
         const vs = db.votes.filter((v) => v.kat === 'voice'), rv = db.state.voice.reveal;
         // Nama sebenar hanya dimasukkan dalam data skrin selepas admin tekan butang dedah
@@ -139,6 +141,8 @@
   H.terpalingCalon = () => db.guests.map((g) => ({ id: g.id, nama: g.nama })).sort((a, b) => a.nama.localeCompare(b.nama));
   H.terpalingStatus = (device) => ({ voted: db.votes.filter((v) => TP().includes(v.kat) && v.voter === device).map((v) => v.kat) });
   H.terpalingUndi = async ({ device, kat, calon }) => post({ action: 'vote', device, kat, calon });
+  H.bestdressStatus = (device) => ({ voted: db.votes.filter((v) => BD.some((k) => k.id === v.kat) && v.voter === device).map((v) => v.kat) });
+  H.bestdressUndi = async ({ device, kat, calon }) => post({ action: 'vote', device, kat, calon });
   H.voiceStatus = (device) => ({ voted: db.votes.some((v) => v.kat === 'voice' && v.voter === device) });
   H.voiceUndi = async ({ device, calons }) => post({ action: 'vote', device, kat: 'voice', calons });
   H.undi = async ({ device, kat, calon }) => post({ action: 'vote', device, kat, calon });
@@ -153,6 +157,7 @@
     kategori: KAT.map((k) => ({ ...k, hasil: tally(k.id), open: !!db.state.open[k.id], show: !!db.state.show[k.id] })),
     prizes: db.prizes, baseUrl: baseUrl(),
     terpaling: { open: (CFG.terpaling || []).length > 0 && CFG.terpaling.every((k) => db.state.open[k.id] !== false), jumlah: db.votes.filter((v) => (CFG.terpaling || []).some((k) => k.id === v.kat)).length },
+    bestdress: { open: BD.length > 0 && BD.every((k) => db.state.open[k.id] !== false), kategori: BD.map((k) => ({ nama: k.nama, calon: k.calon.map((c) => ({ nama: c.nama, n: db.votes.filter((v) => v.kat === k.id && v.calon === c.id).length })) })) },
     voice: { open: db.state.open.voice !== false, reveal: db.state.voice.reveal, peserta: vList().map((p) => p.nama), pengundi: new Set(db.votes.filter((v) => v.kat === 'voice').map((v) => v.voter)).size, ranking: voiceRank().map((r) => ({ nama: r.nama, n: r.n })) },
   });
   A.scene = async (b) => { await adm({ 'state/scene': String(b.scene) }); return { ok: true }; };
@@ -192,6 +197,7 @@
     return { ok: true, jumlah: names.length };
   };
   A['terpaling/open'] = async (b) => { await adm(Object.fromEntries((CFG.terpaling || []).map((k) => [`state/open/${k.id}`, !!b.open]))); return { ok: true }; };
+  A['bestdress/open'] = async (b) => { await adm(Object.fromEntries(BD.map((k) => [`state/open/${k.id}`, !!b.open]))); return { ok: true }; };
   A['voice/open'] = async (b) => { await adm({ 'state/open/voice': !!b.open }); return { ok: true }; };
   A['voice/reveal'] = async (b) => { await adm({ 'state/voice/reveal': !!b.reveal }); return { ok: true }; };
   A.prizes = async (b) => {
@@ -266,6 +272,8 @@
       if (p === '/api/terpaling/calon') return H.terpalingCalon();
       if (p === '/api/terpaling/status') return H.terpalingStatus(q.get('device'));
       if (p === '/api/terpaling/undi') return await H.terpalingUndi(body || {});
+      if (p === '/api/bestdress/status') return H.bestdressStatus(q.get('device'));
+      if (p === '/api/bestdress/undi') return await H.bestdressUndi(body || {});
       if (p === '/api/voice/peserta') return H.voicePeserta();
       if (p === '/api/voice/status') return H.voiceStatus(q.get('device'));
       if (p === '/api/voice/undi') return await H.voiceUndi(body || {});

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best Dress - Undian</title>
+<link rel="stylesheet" href="css/theme.css">
+</head><body class="m">
+<div class="mwrap">
+  <img class="mlogo" src="media/logo.jpg" alt="KELSIP">
+  <div class="mtitle"><span style="color:var(--yellow)">Best Dress</span> <span style="color:var(--pink)">King &amp; Queen</span></div>
+  <div class="mcard"><h2 id="judul" style="font-size:30px;text-align:center;margin:0"></h2></div>
+  <div class="mcard" id="card"><p class="msg">Memuatkan...</p></div>
+</div>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script>
+const kat = new URLSearchParams(location.search).get('kat');
+const cfg = (EVENT_CFG.bestdress || []).find((k) => k.id === kat);
+let state = null, voted = false, sel = null, busy = false;
+$('#judul').textContent = cfg ? 'Best Dress ' + cfg.nama : '';
+async function init() {
+  if (!cfg) { $('#card').innerHTML = '<p class="msg err">Pautan tidak sah. Sila imbas semula QR.</p>'; return; }
+  const r = await api('/api/bestdress/status?device=' + device);
+  voted = (r.voted || []).includes(kat);
+  subscribe((s) => { state = s; render(); });
+}
+function render() {
+  if (!state) return;
+  const el = $('#card'), k = state.bestdress.find((x) => x.id === kat);
+  if (voted) { el.dataset.mode = ''; el.innerHTML = '<div style="text-align:center"><div style="font-size:60px">👑</div><h2 style="font-size:28px;margin-top:6px">Terima kasih!</h2><p style="opacity:.9">Undian anda telah direkodkan.</p></div>'; return; }
+  if (!k || !k.open) { el.dataset.mode = ''; el.innerHTML = '<p class="msg" style="font-size:18px">Undian belum dibuka atau sudah ditutup.<br><small style="opacity:.8">Halaman ini dikemas kini secara automatik.</small></p>'; return; }
+  if (el.dataset.mode !== 'form') {
+    el.dataset.mode = 'form';
+    el.innerHTML = '<div id="opts"></div><button class="mb pink" id="send" disabled>Hantar Undi</button><div class="msg err" id="m"></div>';
+  }
+  renderOpts();
+}
+function renderOpts() {
+  $('#opts').innerHTML = cfg.calon.map((c) => `<button class="opt ${sel === c.id ? 'sel' : ''}" data-c="${c.id}">${esc(c.nama)}${c.unit ? ` <small style="opacity:.7">(${esc(c.unit)})</small>` : ''}</button>`).join('');
+  $('#send').disabled = !sel || busy;
+}
+document.addEventListener('click', async (e) => {
+  const o = e.target.closest('.opt[data-c]');
+  if (o) { sel = sel === o.dataset.c ? null : o.dataset.c; renderOpts(); return; }
+  if (e.target.id === 'send') {
+    busy = true; renderOpts();
+    const r = await api('/api/bestdress/undi', { device, kat, calon: sel });
+    busy = false;
+    if (r.ok || /sudah mengundi/.test(r.msg || '')) { voted = true; render(); } else { renderOpts(); $('#m').textContent = r.msg || 'Gagal'; }
+  }
+});
+init();
+</script></body></html>

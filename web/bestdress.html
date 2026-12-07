@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best Dress - Skrin</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/screen.css">
+<style>
+.bd-card { position: absolute; top: 250px; width: 800px; height: 700px; padding: 26px 30px; display: flex; align-items: center; gap: 34px; }
+.bd-card .qr { width: 340px; max-width: none; flex: none; }
+.bd-card h3 { font-family: 'Lilita'; font-weight: 400; font-size: 84px; line-height: 1; text-transform: uppercase; color: var(--yellow); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; margin-bottom: 14px; }
+.bd-card ol { list-style: none; counter-reset: c; display: flex; flex-direction: column; gap: 14px; }
+.bd-card li { counter-increment: c; font-weight: 700; font-size: 30px; line-height: 1.2; }
+.bd-card li::before { content: counter(c) '. '; color: var(--cyan); }
+.bd-card li small { display: block; font-weight: 500; font-size: 22px; opacity: .85; margin-left: 28px; }
+.bd-card .st { display: inline-block; margin-top: 18px; padding: 4px 16px; border-radius: 99px; font-weight: 800; font-size: 18px; letter-spacing: 3px; background: #667; color: #ddd; }
+.bd-card .st.on { background: var(--cyan); color: var(--navy); animation: pulse 1.4s infinite; }
+</style>
+</head><body>
+<div id="stage">
+  <canvas id="bg" width="960" height="540"></canvas>
+  <section class="scene on">
+    <div class="sc-title" style="top:30px"><span class="y">Best Dress</span> <span class="p">King &amp; Queen</span></div>
+    <div class="label" style="position:absolute;left:0;right:0;top:182px;text-align:center;font-size:30px">Imbas QR untuk mengundi. Tidak perlu daftar.</div>
+    <div id="cards"></div>
+  </section>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/bg.js"></script>
+<script>
+const stage = $('#stage');
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${s})`;
+  stage.style.marginLeft = `${-960 * s}px`; stage.style.marginTop = `${-540 * s}px`;
+  stage.style.left = '50%'; stage.style.top = '50%';
+}
+addEventListener('resize', fit); fit();
+bgState.targetDim = 0.5;
+addEventListener('keydown', (e) => { if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
+subscribe((s) => {
+  const html = s.bestdress.map((k, i) => {
+    const url = s.baseUrl + 'undi-bestdress.html?kat=' + encodeURIComponent(k.id);
+    const li = k.calon.map((c) => `<li>${esc(c.nama)}${c.unit ? `<small>${esc(c.unit)}</small>` : ''}</li>`).join('');
+    return `<div class="glass ${i ? '' : 'pk'} bd-card" style="left:${100 + i * 860}px"><img class="qr" src="${qrDataUrl(url)}" alt=""><div><h3>${esc(k.nama)}</h3><ol>${li}</ol><span class="st ${k.open ? 'on' : ''}">${k.open ? 'DIBUKA' : 'DITUTUP'}</span></div></div>`;
+  }).join('');
+  const box = $('#cards');
+  if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
+});
+</script>
+<a href="screen.html" title="Kembali ke skrin" aria-label="Kembali ke skrin" style="position:fixed;left:14px;top:12px;z-index:100;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(6,17,58,.7);border:2px solid rgba(255,255,255,.4);color:#fff;font:700 16px Poppins,sans-serif;text-decoration:none;opacity:.5" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.5">&#8592; Skrin</a>
+</body></html>

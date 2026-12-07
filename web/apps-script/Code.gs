@@ -10,6 +10,7 @@ const SCHEMA = {
 };
 const TEXT_COLS = { guests: [1, 2, 3, 6], votes: [1, 2, 3, 4, 6], prizes: [1, 3, 4, 5], state: [1, 2] };
 const TERPALING = ['tegas', 'sporting', 'happy', 'multitasking', 'mendonia']; // Anugerah Terpaling (undian tanpa daftar)
+const BESTDRESS = { bdking: ['k1', 'k2', 'k3'], bdqueen: ['q1', 'q2', 'q3'] }; // Best Dress King & Queen (undian tanpa daftar; calon tetap)
 const CACHE_KEY = 'tree', CACHE_TTL = 15;
 
 function doGet(e) {
@@ -72,6 +73,7 @@ function checkin_(t, b) {
 function vote_(t, b) {
   const device = norm_(b.device), kat = norm_(b.kat);
   if (kat === 'voice') return voteVoice_(t, b, device); // tidak perlu daftar kehadiran
+  if (BESTDRESS[kat]) return voteBestDress_(t, b, device, kat);
   if (TERPALING.indexOf(kat) >= 0) return voteTerpaling_(t, b, device, kat);
   let meId = null;
   for (const id in t.guests) if (t.guests[id].device === device && t.guests[id].hadir) meId = id;
@@ -91,6 +93,16 @@ function voteTerpaling_(t, b, device, kat) {
   if (!/^[\w-]{8,80}$/.test(device)) return { ok: false, msg: 'Peranti tidak sah' };
   if (t.state.open && t.state.open[kat] === false) return { ok: false, msg: 'Undian sudah ditutup' }; // lalai: terbuka
   if (!t.guests[b.calon]) return { ok: false, msg: 'Nama tidak sah' };
+  const key = kat + '_' + device;
+  if (t.votes[key]) return { ok: false, msg: 'Anda sudah mengundi kategori ini' };
+  t.votes[key] = { kat, voter: device, calon: String(b.calon), masa: Date.now() };
+  return { ok: true };
+}
+// Best Dress: tanpa pendaftaran. Satu undi bagi setiap kategori bagi setiap peranti; calon daripada senarai tetap.
+function voteBestDress_(t, b, device, kat) {
+  if (!/^[\w-]{8,80}$/.test(device)) return { ok: false, msg: 'Peranti tidak sah' };
+  if (t.state.open && t.state.open[kat] === false) return { ok: false, msg: 'Undian sudah ditutup' }; // lalai: terbuka
+  if (BESTDRESS[kat].indexOf(String(b.calon)) < 0) return { ok: false, msg: 'Calon tidak sah' };
   const key = kat + '_' + device;
   if (t.votes[key]) return { ok: false, msg: 'Anda sudah mengundi kategori ini' };
   t.votes[key] = { kat, voter: device, calon: String(b.calon), masa: Date.now() };
@@ -187,6 +199,7 @@ function toRows_(t) {
 // Nama calon dalam helaian votes supaya undi mudah dikira secara manual
 function calonNama_(t, v) {
   if (v.kat === 'voice') return (t.state.voice && t.state.voice.peserta && t.state.voice.peserta[v.calon]) || '';
+  if (BESTDRESS[v.kat]) return v.calon;
   return t.guests[v.calon] ? t.guests[v.calon].nama : '';
 }
 function writeSheets_(t, before) {
