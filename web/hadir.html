@@ -30,7 +30,7 @@
 <script src="js/store.js"></script>
 <script>
 const msg = $('#msg'); let timer, ada = true;
-function selesai(g) { $('#form').style.display = 'none'; $('#done').style.display = 'block'; $('#who').textContent = g.nama; }
+function selesai(g) { window.STOP_POLL = true; try { localStorage.setItem('kelsip_hadir', JSON.stringify(g)); } catch (e) {} $('#form').style.display = 'none'; $('#done').style.display = 'block'; $('#who').textContent = g.nama; }
 async function cari() {
   const r = await api('/api/guests?q=' + encodeURIComponent($('#q').value));
   ada = r.senaraiAda;
@@ -38,10 +38,12 @@ async function cari() {
   $('#list').innerHTML = r.list.map((g) => `<button class="opt" data-id="${g.id}">${esc(g.nama)}${g.hadir ? ' <span class="badge done">SUDAH DAFTAR</span>' : ''}</button>`).join('');
   $('#btnManual').textContent = q ? (ada ? 'Nama saya tiada, daftar sebagai "' + q + '"' : 'Daftar sebagai "' + q + '"') : 'Daftar';
 }
+let sibuk = false;
 async function daftar(body) {
+  if (sibuk) return; sibuk = true; $('#btnManual').disabled = true;
   msg.className = 'msg'; msg.textContent = 'Menghantar...';
   const r = await api('/api/hadir', { ...body, device });
-  if (r.ok) selesai(r.guest); else { msg.className = 'msg err'; msg.textContent = r.msg || 'Gagal'; }
+  if (r.ok) selesai(r.guest); else { msg.className = 'msg err'; msg.textContent = r.msg || 'Gagal'; sibuk = false; $('#btnManual').disabled = false; }
 }
 $('#q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(cari, 200); });
 $('#list').addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b) daftar({ guestId: b.dataset.id }); });
@@ -49,5 +51,7 @@ $('#btnManual').addEventListener('click', () => {
   if ($('#q').value.trim().length < 3) { msg.className = 'msg err'; msg.textContent = 'Sila taip nama anda (sekurang-kurangnya 3 huruf)'; $('#q').focus(); return; }
   daftar({ nama: $('#q').value });
 });
+// Peranti ini sudah daftar: terus papar tanpa menunggu pelayan
+try { const g = JSON.parse(localStorage.getItem('kelsip_hadir') || 'null'); if (g && g.nama) selesai(g); } catch (e) {}
 (async () => { const me = await api('/api/me?device=' + device); if (me.ok) selesai(me.guest); else cari(); })();
 </script></body></html>
