@@ -21,6 +21,8 @@
   .chip { font: 800 2.8vh 'Poppins'; background: #fff; color: var(--navy); border-radius: 999px; padding: .8vh 1.6vw; border: 3px solid var(--cyan); white-space: nowrap; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
   .chip.new { background: var(--yellow); border-color: var(--pink); box-shadow: 0 0 24px rgba(255,46,147,.8); }
   .chip.more { background: var(--pink); color: #fff; border-color: #fff; }
+  #snd { position: fixed; right: 14px; bottom: 12px; z-index: 10; font: 700 1.8vh 'Poppins'; background: rgba(6,17,58,.75); color: #fff; border: 2px solid var(--yellow); border-radius: 999px; padding: .8vh 1.2vw; cursor: pointer; }
+  #snd.on { border-color: var(--cyan); opacity: .5; }
   .empty { margin: auto; font-size: 4vh; opacity: .7; font-weight: 600; }
   @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style>
@@ -40,13 +42,32 @@
     <div class="mcard names" id="names"><div class="empty">Menunggu tetamu pertama...</div></div>
   </div>
 </div>
+<button id="snd">🔇 Klik untuk aktifkan bunyi</button>
 <script src="js/vendor/qrcode.js"></script>
 <script src="config.js"></script>
 <script src="js/common.js"></script>
 <script src="js/store.js"></script>
 <script>
   const MAX = 150; // had paparan; selebihnya dikira sebagai "+N lagi"
-  let seen = null, first = true;
+  let seen = null, first = true, actx = null;
+  // Bunyi loceng ringkas (disintesis, tiada fail audio). Pelayar perlu satu klik untuk benarkan bunyi.
+  function ding() {
+    if (!actx || actx.state !== 'running') return;
+    const t = actx.currentTime;
+    [880, 1320].forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.35, t + i * 0.12 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.6);
+      o.connect(g).connect(actx.destination);
+      o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.65);
+    });
+  }
+  $('#snd').onclick = () => {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume().then(() => { $('#snd').textContent = '🔊 Bunyi aktif'; $('#snd').classList.add('on'); ding(); });
+  };
   function showQr(url) {
     if ($('#u').textContent === url) return;
     $('#u').textContent = url;
@@ -62,6 +83,7 @@
     const all = h.semua, key = all.map((g) => g.nama + g.masa);
     const fresh = new Set(first ? [] : key.filter((k) => !seen.has(k)));
     seen = new Set(key); first = false;
+    if (fresh.size) ding();
     const box = $('#names');
     const shown = all.slice(-MAX).reverse(); // terkini dahulu
     if (!shown.length) { box.innerHTML = '<div class="empty">Menunggu tetamu pertama...</div>'; return; }
