@@ -23,8 +23,7 @@ let localScene = null, remoteScene = null;
 function showScene(name) {
   if (name === prevScene) return;
   SCENES.forEach((n) => $('#s-' + n).classList.toggle('on', n === name));
-  bgState.targetDim = name === 'backdrop' ? 0 : name === 'montaj' ? 0.9 : 0.5;
-  bgState.off = name === 'montaj';
+  bgState.targetDim = name === 'backdrop' ? 0 : 0.5;
   prevScene = name;
 }
 function syncIcons() { document.querySelectorAll('.sc-ico').forEach((a) => a.classList.toggle('act', a.dataset.sc === localScene)); }

@@ -13,7 +13,7 @@ let db = {
   guests: [], // {id,nama,jantina,hadir,masa,device}
   votes: [], // {kat,voter,calon,masa}
   prizes: [], // {no,nama,pemenang,skip:[]}
-  state: { scene: 'backdrop', open: {}, show: {}, draw: null, montaj: { cmd: 'stop', ts: 0 } },
+  state: { scene: 'backdrop', open: {}, show: {}, draw: null },
 };
 if (fs.existsSync(DB_FILE)) {
   try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch (e) { console.error('db.json rosak, mula baru'); }
@@ -65,7 +65,6 @@ function publicState() {
       layakNama: eligible().map((g) => g.nama),
       draw: db.state.draw,
     },
-    montaj: db.state.montaj,
   };
 }
 function tally(kat) {
@@ -121,11 +120,6 @@ app.get('/api/photos', (req, res) => {
       if (f.length) out[d] = f.map((x) => `/media/photos/${d}/${x}`);
     }
   res.json(out);
-});
-app.get('/api/audio', (req, res) => {
-  const dir = path.join(__dirname, 'public/media/audio');
-  const f = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => /\.(mp3|m4a|wav|aac)$/i.test(x)) : [];
-  res.json(f.map((x) => '/media/audio/' + x));
 });
 
 // ---- Tetamu ----
@@ -276,13 +270,6 @@ admin.post('/draw/redo', (req, res) => {
   prize.skip.push(prize.pemenang);
   prize.pemenang = null;
   db.state.draw = null;
-  broadcast();
-  res.json({ ok: true });
-});
-admin.post('/montaj', (req, res) => {
-  db.state.scene = 'montaj';
-  const cmd = String(req.body.cmd);
-  db.state.montaj = { cmd, ts: Date.now(), audio: cmd === 'play' ? req.body.audio || null : db.state.montaj.audio || null };
   broadcast();
   res.json({ ok: true });
 });

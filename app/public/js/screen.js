@@ -23,8 +23,7 @@ subscribe((s) => {
   const first = !S; S = s;
   if (s.scene !== prevScene) {
     SCENES.forEach((n) => $('#s-' + n).classList.toggle('on', n === s.scene));
-    bgState.targetDim = s.scene === 'backdrop' ? 0 : s.scene === 'montaj' ? 0.9 : 0.5;
-    bgState.off = s.scene === 'montaj';
+    bgState.targetDim = s.scene === 'backdrop' ? 0 : 0.5;
     prevScene = s.scene;
   }
   renderHadir(s, first);

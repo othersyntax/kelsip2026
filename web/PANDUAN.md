@@ -37,7 +37,6 @@ Dari folder `web`:
 ## 5. Sebelum majlis
 1. Admin > Kehadiran: tampal senarai nama (`NAMA, L/P`). Anda juga boleh edit terus tab `guests` dalam Sheet (data dibaca semula dalam ±15 saat).
 2. Admin > Cabutan: tetapkan senarai hadiah.
-3. Lagu: letak fail dalam `media/audio/`, tulis nama dalam `audio.json`.
 4. Latihan: "Data demo", kemudian "Reset SEMUA".
 
 ## Had yang perlu tahu

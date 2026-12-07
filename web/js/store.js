@@ -15,7 +15,7 @@
   let offset = 0, gen = 0, lastSig = '';
   window.nowSrv = () => Date.now() + offset;
   // ---------- Cermin data ----------
-  let db = { guests: [], votes: [], prizes: [], state: { scene: 'backdrop', open: {}, show: {}, draw: null, montaj: { cmd: 'stop', ts: 0 }, voice: { peserta: {}, reveal: false } }, rawPrizes: false };
+  let db = { guests: [], votes: [], prizes: [], state: { scene: 'backdrop', open: {}, show: {}, draw: null, voice: { peserta: {}, reveal: false } }, rawPrizes: false };
   let ready = false; const waiters = []; const subs = new Set();
   const whenReady = () => (ready ? Promise.resolve() : new Promise((res) => waiters.push(res)));
   const pk = (no) => 'p' + String(no).padStart(3, '0');
@@ -30,7 +30,7 @@
     db.rawPrizes = pr.length > 0;
     db.prizes = pr.length ? pr : Array.from({ length: CFG.bilanganHadiah }, (_, i) => ({ no: i + 1, nama: `Hadiah ${i + 1}`, pemenang: null, skip: [] }));
     const st = raw.state || {};
-    db.state = { scene: st.scene || 'backdrop', open: st.open || {}, show: st.show || {}, draw: st.draw ? { ...st.draw, nama: Object.values(st.draw.nama || {}) } : null, montaj: st.montaj || { cmd: 'stop', ts: 0 }, voice: { peserta: (st.voice && st.voice.peserta) || {}, reveal: !!(st.voice && st.voice.reveal) }, baseUrl: st.baseUrl || '' };
+    db.state = { scene: st.scene || 'backdrop', open: st.open || {}, show: st.show || {}, draw: st.draw ? { ...st.draw, nama: Object.values(st.draw.nama || {}) } : null, voice: { peserta: (st.voice && st.voice.peserta) || {}, reveal: !!(st.voice && st.voice.reveal) }, baseUrl: st.baseUrl || '' };
     if (!ready) { ready = true; waiters.splice(0).forEach((f) => f()); }
     const s = publicState(); subs.forEach((f) => f(s));
   }
@@ -109,7 +109,6 @@
         return { open: !!db.state.open.voice, reveal: rv, pengundi: new Set(vs.map((v) => v.voter)).size, undi: vs.length, peserta: vList().length, top };
       })(),
       cabutan: { prizes: db.prizes.map((p) => ({ no: p.no, nama: p.nama, pemenang: p.pemenang ? byId(p.pemenang)?.nama : null })), layak: lay.length, layakNama: lay.map((g) => g.nama), draw: db.state.draw },
-      montaj: db.state.montaj,
     };
   }
   window.subscribe = (fn) => { subs.add(fn); whenReady().then(() => fn(publicState())); };
@@ -220,12 +219,6 @@
     const prize = db.prizes.find((p) => p.no === +b.no);
     if (!prize || !prize.pemenang) return { ok: false };
     await adm({ [`prizes/${pk(prize.no)}/skip/${prize.pemenang}`]: true, [`prizes/${pk(prize.no)}/pemenang`]: null, 'state/draw': null });
-    return { ok: true };
-  };
-  A.montaj = async (b) => {
-    const cmd = String(b.cmd);
-    const scene = cmd !== 'stop' ? 'montaj' : db.state.scene === 'montaj' ? 'backdrop' : db.state.scene; // Henti: keluar dari skrin montaj
-    await adm({ 'state/scene': scene, 'state/montaj': { cmd, ts: nowSrv(), audio: cmd === 'play' ? b.audio || null : db.state.montaj.audio || null } });
     return { ok: true };
   };
   A.demo = async (b) => {
