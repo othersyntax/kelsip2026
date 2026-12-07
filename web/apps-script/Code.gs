@@ -89,7 +89,7 @@ function vote_(t, b) {
 // Anugerah Terpaling: tanpa pendaftaran. Satu undi bagi setiap kategori bagi setiap peranti; calon dipilih daripada senarai tetamu.
 function voteTerpaling_(t, b, device, kat) {
   if (!/^[\w-]{8,80}$/.test(device)) return { ok: false, msg: 'Peranti tidak sah' };
-  if (!(t.state.open && t.state.open[kat] === true)) return { ok: false, msg: 'Undian belum dibuka atau sudah ditutup' };
+  if (t.state.open && t.state.open[kat] === false) return { ok: false, msg: 'Undian sudah ditutup' }; // lalai: terbuka
   if (!t.guests[b.calon]) return { ok: false, msg: 'Nama tidak sah' };
   const key = kat + '_' + device;
   if (t.votes[key]) return { ok: false, msg: 'Anda sudah mengundi kategori ini' };
@@ -99,7 +99,7 @@ function voteTerpaling_(t, b, device, kat) {
 // Checkered Voice: tanpa pendaftaran. Pengundi dikenali melalui ID peranti; 1-2 peserta berbeza, sekali hantar sahaja.
 function voteVoice_(t, b, meId) {
   if (!/^[\w-]{8,80}$/.test(meId)) return { ok: false, msg: 'Peranti tidak sah' };
-  if (!(t.state.open && t.state.open.voice === true)) return { ok: false, msg: 'Undian belum dibuka atau sudah ditutup' };
+  if (t.state.open && t.state.open.voice === false) return { ok: false, msg: 'Undian sudah ditutup' }; // lalai: terbuka
   const list = Array.isArray(b.calons) ? b.calons.map(String) : [];
   const uniq = list.filter((c, i) => list.indexOf(c) === i);
   if (uniq.length < 1 || uniq.length > 2 || uniq.length !== list.length) return { ok: false, msg: 'Pilih 1 atau 2 peserta sahaja' };

@@ -102,12 +102,12 @@
         if (o.show) o.hasil = tally(k.id);
         return o;
       }),
-      terpaling: (CFG.terpaling || []).map((k) => ({ id: k.id, nama: k.nama, open: !!db.state.open[k.id] })),
+      terpaling: (CFG.terpaling || []).map((k) => ({ id: k.id, nama: k.nama, open: db.state.open[k.id] !== false })),
       voice: (() => {
         const vs = db.votes.filter((v) => v.kat === 'voice'), rv = db.state.voice.reveal;
         // Nama sebenar hanya dimasukkan dalam data skrin selepas admin tekan butang dedah
         const top = voiceRank().filter((r) => r.n > 0).slice(0, 3).map((r, i) => ({ label: 'Peserta ' + (i + 1), n: r.n, nama: rv ? r.nama : null }));
-        return { open: !!db.state.open.voice, reveal: rv, pengundi: new Set(vs.map((v) => v.voter)).size, undi: vs.length, peserta: vList().length, top };
+        return { open: db.state.open.voice !== false, reveal: rv, pengundi: new Set(vs.map((v) => v.voter)).size, undi: vs.length, peserta: vList().length, top };
       })(),
       cabutan: { prizes: db.prizes.map((p) => ({ no: p.no, nama: p.nama, pemenang: p.pemenang ? byId(p.pemenang)?.nama : null })), layak: lay.length, layakNama: lay.map((g) => g.nama), draw: db.state.draw },
     };
@@ -152,8 +152,8 @@
     guests: db.guests.map(({ id, nama, jantina, hadir }) => ({ id, nama, jantina, hadir })),
     kategori: KAT.map((k) => ({ ...k, hasil: tally(k.id), open: !!db.state.open[k.id], show: !!db.state.show[k.id] })),
     prizes: db.prizes, baseUrl: baseUrl(),
-    terpaling: { open: (CFG.terpaling || []).length > 0 && CFG.terpaling.every((k) => db.state.open[k.id]), jumlah: db.votes.filter((v) => (CFG.terpaling || []).some((k) => k.id === v.kat)).length },
-    voice: { open: !!db.state.open.voice, reveal: db.state.voice.reveal, peserta: vList().map((p) => p.nama), pengundi: new Set(db.votes.filter((v) => v.kat === 'voice').map((v) => v.voter)).size, ranking: voiceRank().map((r) => ({ nama: r.nama, n: r.n })) },
+    terpaling: { open: (CFG.terpaling || []).length > 0 && CFG.terpaling.every((k) => db.state.open[k.id] !== false), jumlah: db.votes.filter((v) => (CFG.terpaling || []).some((k) => k.id === v.kat)).length },
+    voice: { open: db.state.open.voice !== false, reveal: db.state.voice.reveal, peserta: vList().map((p) => p.nama), pengundi: new Set(db.votes.filter((v) => v.kat === 'voice').map((v) => v.voter)).size, ranking: voiceRank().map((r) => ({ nama: r.nama, n: r.n })) },
   });
   A.scene = async (b) => { await adm({ 'state/scene': String(b.scene) }); return { ok: true }; };
   A.baseurl = async (b) => { await adm({ 'state/baseUrl': normS(b.url) || null }); return { ok: true, baseUrl: baseUrl() }; };
