@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lobi Kehadiran - Checkered & Classy</title>
+<link rel="stylesheet" href="css/theme.css">
+<style>
+  body.m { overflow: hidden; height: 100vh; }
+  .lobi { height: 100vh; display: flex; flex-direction: column; padding: 2vh 2.5vw; gap: 2vh; }
+  .top { display: flex; align-items: center; gap: 2vw; }
+  .top .mlogo { width: 9vh; height: 9vh; margin: 0; }
+  .top .mtitle { font-size: 7vh; text-align: left; }
+  .cnt { margin-left: auto; text-align: right; }
+  .cnt .n { font: 400 11vh/1 'Lilita'; color: var(--yellow); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+  .cnt small { display: block; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); }
+  .main { flex: 1; min-height: 0; display: flex; gap: 2vw; }
+  .join { flex: 0 0 26vw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 0; }
+  .join img { width: 100%; max-width: 30vh; background: #fff; border-radius: 14px; padding: 8px; }
+  .join .u { margin-top: 1.5vh; font-weight: 800; font-size: 2.2vh; word-break: break-all; color: var(--yellow); }
+  .join h2 { margin-bottom: 1.5vh; }
+  .names { flex: 1; margin: 0; padding: 2vh 1.5vw; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1.2vh 1vw; }
+  .chip { font: 800 2.8vh 'Poppins'; background: #fff; color: var(--navy); border-radius: 999px; padding: .8vh 1.6vw; border: 3px solid var(--cyan); white-space: nowrap; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+  .chip.new { background: var(--yellow); border-color: var(--pink); box-shadow: 0 0 24px rgba(255,46,147,.8); }
+  .chip.more { background: var(--pink); color: #fff; border-color: #fff; }
+  .empty { margin: auto; font-size: 4vh; opacity: .7; font-weight: 600; }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head><body class="m">
+<div class="lobi">
+  <div class="top">
+    <img class="mlogo" src="media/logo.jpg" alt="KELSIP">
+    <div class="mtitle"><span style="color:var(--yellow)">Checkered</span> <span style="color:var(--pink)">&amp; Classy</span></div>
+    <div class="cnt"><div class="n" id="n">0</div><small id="of"></small></div>
+  </div>
+  <div class="main">
+    <div class="mcard join">
+      <h2>Imbas untuk Daftar</h2>
+      <img id="qr" alt="QR kehadiran">
+      <div class="u" id="u"></div>
+    </div>
+    <div class="mcard names" id="names"><div class="empty">Menunggu tetamu pertama...</div></div>
+  </div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script>
+  const MAX = 150; // had paparan; selebihnya dikira sebagai "+N lagi"
+  let seen = null, first = true;
+  function showQr(url) {
+    if ($('#u').textContent === url) return;
+    $('#u').textContent = url;
+    try { $('#qr').src = qrDataUrl(url); } catch (e) { console.error('QR gagal', e); }
+  }
+  // Papar QR serta-merta (tanpa menunggu Google Sheets); dikemas kini bila data tiba
+  showQr(new URL('hadir.html', location.href).href);
+  subscribe((s) => {
+    const h = s.hadir;
+    showQr(s.baseUrl + 'hadir.html');
+    $('#n').textContent = h.hadir;
+    $('#of').textContent = h.jumlah ? `daripada ${h.jumlah} tetamu` : 'hadir';
+    const all = h.semua, key = all.map((g) => g.nama + g.masa);
+    const fresh = new Set(first ? [] : key.filter((k) => !seen.has(k)));
+    seen = new Set(key); first = false;
+    const box = $('#names');
+    const shown = all.slice(-MAX).reverse(); // terkini dahulu
+    if (!shown.length) { box.innerHTML = '<div class="empty">Menunggu tetamu pertama...</div>'; return; }
+    // kekalkan chip sedia ada supaya animasi hanya untuk yang baharu
+    const have = new Map([...box.querySelectorAll('.chip[data-k]')].map((e) => [e.dataset.k, e]));
+    const frag = document.createDocumentFragment();
+    shown.forEach((g) => {
+      const k = g.nama + g.masa;
+      let e = have.get(k);
+      if (!e) { e = document.createElement('div'); e.className = 'chip' + (fresh.has(k) ? ' new' : ''); e.dataset.k = k; e.textContent = g.nama; if (fresh.has(k)) setTimeout(() => e.classList.remove('new'), 6000); }
+      frag.appendChild(e);
+    });
+    if (all.length > MAX) { const m = document.createElement('div'); m.className = 'chip more'; m.textContent = `+${all.length - MAX} lagi`; frag.appendChild(m); }
+    box.replaceChildren(frag);
+  });
+</script>
+</body></html>
