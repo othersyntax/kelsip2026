@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Kehadiran - Checkered & Classy</title>
+<link rel="stylesheet" href="css/theme.css">
+</head><body class="m">
+<div class="mwrap">
+  <img class="mlogo" src="media/logo.jpg" alt="KELSIP">
+  <div class="mtitle"><span style="color:var(--yellow)">Checkered</span> <span style="color:var(--pink)">&amp; Classy</span></div>
+  <div class="mcard" style="text-align:center">
+    <h2>Imbas untuk Daftar Kehadiran</h2>
+    <img id="qr" alt="QR borang kehadiran" style="width:100%;max-width:320px;background:#fff;border-radius:12px;padding:8px">
+    <p id="url" style="margin:10px 0;word-break:break-all;font-weight:600"></p>
+    <a id="go" href="hadir.html"><button class="mb">Buka Borang Kehadiran</button></a>
+  </div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script>
+  const u = new URL('hadir.html', location.href).href;
+  $('#qr').src = qrDataUrl(u);
+  $('#url').textContent = u;
+</script>
+</body></html>

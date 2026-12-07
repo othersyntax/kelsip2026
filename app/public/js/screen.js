@@ -33,19 +33,11 @@ subscribe((s) => {
   if (window.onMontajState) onMontajState(s, first);
 });
 
-// ---------- Backdrop: kiraan detik / tetamu terkini ----------
-function countdownText() {
-  const d = new Date(S.tarikhAcara) - Date.now();
-  if (d <= 0) return null;
-  const dd = Math.floor(d / 864e5), hh = Math.floor(d / 36e5) % 24, mm = Math.floor(d / 6e4) % 60, ss = Math.floor(d / 1e3) % 60;
-  return `${dd} hari ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-}
+// ---------- Backdrop: tetamu terkini ----------
 function updateTicker() {
   if (!S || tickTimer) return;
-  const c = countdownText();
-  $('#ticker').innerHTML = `<span>${c ? 'Kiraan detik: ' + c : 'Selamat Datang ke Malam Checkered &amp; Classy'}</span>`;
+  $('#ticker').innerHTML = `<span>Selamat Datang ke Malam Checkered &amp; Classy</span>`;
 }
-setInterval(updateTicker, 1000);
 
 // ---------- Kehadiran ----------
 function renderHadir(s, first) {
